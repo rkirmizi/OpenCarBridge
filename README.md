@@ -1,5 +1,7 @@
 # OpenCarBridge
 
+[English](README.md) | [Türkçe](README.tr.md)
+
 ![OpenCarBridge product concept](docs/assets/opencarbridge-concept.png)
 
 *Concept artwork: hardware, dimensions and features are proposed, not validated.*
