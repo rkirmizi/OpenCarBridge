@@ -1,0 +1,6 @@
+services:
+  dev:
+    build: .
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
