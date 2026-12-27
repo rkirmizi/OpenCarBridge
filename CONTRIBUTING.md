@@ -1,5 +1,7 @@
 # Contributing
 
+[Project home](README.md) | [Türkçe ana sayfa](README.tr.md)
+
 Use English for documentation, issues and commit messages. Open an atomic issue with acceptance criteria, dependencies and test plan. Branch from `develop` using `feature/<issue>-<slug>` or `fix/<issue>-<slug>`. Use Conventional Commits and pull requests targeting `develop`. Releases use a PR from `develop` to `main` and semantic version tags. No direct commits to permanent branches.
 
 ## Quality gates
