@@ -11,6 +11,16 @@ Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mits
 
 Imagine adding modern comfort to your existing vehicle without replacing its original controls.
 
+## GO WILD — Stay Connected
+
+**Adventure is in our nature. Technology is our advantage.**
+
+A passion for adventure does not mean leaving the benefits of modern technology behind. OpenCarBridge aims to preserve the Pajero's mechanical character while bringing modern convenience, connectivity and thoughtfully validated features to the journey.
+
+The GO WILD expedition concept pairs the Pajero IV with a matching ÇarpışanTürk off-road trailer, coordinated livery, roof cargo, auxiliary lighting and recovery equipment. These are styling aspirations, not tested modifications or included OpenCarBridge hardware. Equipment fitment, road legality and towing limits require separate verification.
+
+**Go Wild. Stay Connected.**
+
 ## What it could do
 
 | Everyday scenario | Planned feature |
