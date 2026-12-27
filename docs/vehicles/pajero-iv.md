@@ -1,5 +1,7 @@
 # 2015 Mitsubishi Pajero IV 3.2 DI-D
 
+[Project home](../../README.md) | [Türkçe ana sayfa](../../README.tr.md)
+
 ![Reference vehicle](../assets/pajero-iv/vehicle.jpg)
 
 Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 
