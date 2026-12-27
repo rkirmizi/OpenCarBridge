@@ -4,6 +4,13 @@ Open-source modular connected comfort for existing vehicles.
 
 **Status:** pre-alpha; no validated vehicle compatibility.
 
+## Explore your vehicle
+
+- [2015 Mitsubishi Pajero IV concept](docs/vehicles/pajero-iv.md)
+- [2010 Kia Sorento XM concept](docs/vehicles/sorento-xm.md)
+
+Both are planned, not verified.
+
 ## Architecture (proposed)
 ```mermaid
 flowchart TD
