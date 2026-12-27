@@ -1,5 +1,10 @@
 # 2015 Mitsubishi Pajero IV 3.2 DI-D
 
+![Reference vehicle](../assets/pajero-iv/vehicle.jpg)
+
+Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 
+
+
 **Planned — not verified on a physical vehicle.**
 
 Imagine adding modern comfort to your existing vehicle without replacing its original controls.
@@ -25,6 +30,10 @@ flowchart LR
 ```
 
 ## Control box concept
+
+![Original enclosure concept](../assets/pajero-iv/enclosure.png)
+
+Concept artwork — not a validated installation.
 
 ```mermaid
 flowchart TB
