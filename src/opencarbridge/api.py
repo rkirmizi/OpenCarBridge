@@ -1,9 +1,10 @@
 """Local, synthetic-only API; not a production device endpoint."""
+import os
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import Depends, FastAPI
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from opencarbridge.can import Frame
 from opencarbridge.device_identity import authenticate_device
@@ -42,3 +43,26 @@ def telemetry() -> list[Metric]:
 @app.get("/v1/device/identity")
 def device_identity(device_id: str = Depends(authenticate_device)) -> dict[str, str]:
     return {"device_id": device_id}
+
+
+class IngestMetric(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    version: Literal[1]
+    vehicle_id: str = Field(min_length=1)
+    metric: str = Field(min_length=1)
+    value: float
+    unit: str
+    observed_at: AwareDatetime
+    source: Literal["synthetic"]
+    quality: Literal["valid"]
+
+
+@app.post("/v1/device/telemetry")
+def ingest(
+    reading: IngestMetric,
+    device_id: str = Depends(authenticate_device),
+) -> dict[str, str]:
+    vehicle_id = os.getenv("OCB_DEVICE_VEHICLE_ID")
+    if not vehicle_id or reading.vehicle_id != vehicle_id:
+        raise HTTPException(status_code=403, detail="Vehicle not assigned")
+    return {"status": "validated", "device_id": device_id}
