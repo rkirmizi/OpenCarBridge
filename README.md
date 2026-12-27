@@ -1,5 +1,7 @@
 # OpenCarBridge
 
+<!-- Product concept artwork pending upload to docs/assets/opencarbridge-concept.png -->
+
 ![Reference vehicle](docs/assets/pajero-iv/vehicle.jpg)
 
 Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 
