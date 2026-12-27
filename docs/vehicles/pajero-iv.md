@@ -1,8 +1,8 @@
 # 2015 Mitsubishi Pajero IV 3.2 DI-D
 
-![Reference vehicle](https://commons.wikimedia.org/wiki/Special:FilePath/Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg?width=960)
+![Reference vehicle](../assets/pajero-iv/vehicle.jpg)
 
-Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). External image pending local media import.
+Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 
 
 
 **Planned — not verified on a physical vehicle.**
@@ -30,6 +30,10 @@ flowchart LR
 ```
 
 ## Control box concept
+
+![Original enclosure concept](../assets/pajero-iv/enclosure.png)
+
+Concept artwork — not a validated installation.
 
 ```mermaid
 flowchart TB
