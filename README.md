@@ -4,6 +4,26 @@ Open-source modular connected comfort for existing vehicles.
 
 **Status:** pre-alpha; no validated vehicle compatibility.
 
+## Our first reference vehicle: 2015 Mitsubishi Pajero IV
+
+White 3.2 DI-D — planned reference build, not yet verified.
+
+```mermaid
+flowchart LR
+ P[2015 Pajero IV] --- B[OpenCarBridge control box]
+ B --- C[Comfort modules]
+ B --- D[Optional connectivity and cameras]
+```
+
+Explore the [full Pajero concept](docs/vehicles/pajero-iv.md) or browse [Supported Vehicles](docs/vehicles.md) for other models.
+
+## Explore your vehicle
+
+- [2015 Mitsubishi Pajero IV concept](docs/vehicles/pajero-iv.md)
+- [2010 Kia Sorento XM concept](docs/vehicles/sorento-xm.md)
+
+Both are planned, not verified.
+
 ## Architecture (proposed)
 ```mermaid
 flowchart TD
