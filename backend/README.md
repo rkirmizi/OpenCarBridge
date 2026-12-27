@@ -4,4 +4,4 @@ Proposed Python/FastAPI service for authenticated users and devices, telemetry, 
 
 ## Local synthetic API
 
-Run `docker compose up --build api`, then open http://localhost:8000/docs. Endpoints: `/health` and `/v1/demo/telemetry`. This is a local demo only; no authentication, device ingestion, real telemetry or remote commands. The demo response is not yet the shared production telemetry contract. Stop with `docker compose down`.
+Run `docker compose up --build api`, then open http://localhost:8000/docs. Endpoints: `/health` and `/v1/demo/telemetry`. This is a local demo only; no authentication, device ingestion, real telemetry or remote commands. The demo response uses the version 1 telemetry envelope with synthetic source, observation timestamp and quality. Full schema validation and production ingestion remain pending. Stop with `docker compose down`.
