@@ -26,18 +26,31 @@ flowchart LR
 
 Explore the [full Pajero concept](docs/vehicles/pajero-iv.md) or browse [Supported Vehicles](docs/vehicles.md) for other models.
 
-## OpenCarBridge control box concept
-
-![Original modular control box design](docs/assets/pajero-iv/enclosure.png)
-
-Concept illustration of the proposed modular enclosure and electronics. Not a manufactured or vehicle-validated design.
-
 ## Explore your vehicle
 
 - [2015 Mitsubishi Pajero IV concept](docs/vehicles/pajero-iv.md)
 - [2010 Kia Sorento XM concept](docs/vehicles/sorento-xm.md)
 
 Both are planned, not verified.
+
+## Three-tier architecture (proposed)
+
+OpenCarBridge is a monorepo with three independently deployable components.
+
+```mermaid
+flowchart LR
+ M[Mobile: iOS and Android] <-->|HTTPS| B[Backend API]
+ B <-->|Authenticated encrypted device channel| V[Vehicle controller]
+ V --- C[Protected vehicle interfaces]
+```
+
+- `vehicle/`: low-power MCU firmware, hardware interfaces, vehicle adapters and optional gateway.
+- `backend/`: Python API, device identity, telemetry, alerts and command lifecycle.
+- `mobile/`: shared mobile application for iOS and Android; framework selection pending.
+- `contracts/`: versioned telemetry and command schemas shared across components.
+- `infra/`: reproducible development and deployment infrastructure.
+
+The existing Python simulator remains in its current location until migration and CI are updated together. MQTT over TLS is a candidate device transport, not a finalized decision.
 
 ## Architecture (proposed)
 ```mermaid

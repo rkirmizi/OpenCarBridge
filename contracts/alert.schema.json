@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Alert v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "vehicle_id",
+    "code",
+    "source",
+    "severity",
+    "observed_at",
+    "active"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "vehicle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "enum": [
+        "oem",
+        "threshold",
+        "system"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "warning",
+        "critical"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "active": {
+      "type": "boolean"
+    }
+  }
+}
