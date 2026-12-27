@@ -2,10 +2,11 @@
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 
 from opencarbridge.can import Frame
+from opencarbridge.device_identity import authenticate_device
 from opencarbridge.telemetry import SyntheticAdapter, collect
 
 
@@ -36,3 +37,8 @@ def telemetry() -> list[Metric]:
         Metric(metric=r.name, value=r.value, unit=r.unit, observed_at=observed_at)
         for r in collect(frames, SyntheticAdapter())
     ]
+
+
+@app.get("/v1/device/identity")
+def device_identity(device_id: str = Depends(authenticate_device)) -> dict[str, str]:
+    return {"device_id": device_id}
