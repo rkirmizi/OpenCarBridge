@@ -5,3 +5,7 @@ Proposed Python/FastAPI service for authenticated users and devices, telemetry, 
 ## Local synthetic API
 
 Run `docker compose up --build api`, then open http://localhost:8000/docs. Endpoints: `/health` and `/v1/demo/telemetry`. This is a local demo only; no authentication, device ingestion, real telemetry or remote commands. The demo response uses the version 1 telemetry envelope with synthetic source, observation timestamp and quality. Full schema validation and production ingestion remain pending. Stop with `docker compose down`.
+
+## Device identity prototype
+
+`GET /v1/device/identity` requires a Bearer token. Configure `OCB_DEVICE_ID` and `OCB_DEVICE_TOKEN_SHA256` in the API process environment. Use a randomly generated high-entropy token; never commit credentials. Missing configuration fails closed. This is a single-device loopback prototype, not production authentication. TLS, provisioning, rotation, revocation, replay protection and per-vehicle authorization remain required before remote deployment.
