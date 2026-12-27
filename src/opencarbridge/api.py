@@ -1,4 +1,7 @@
 """Local, synthetic-only API; not a production device endpoint."""
+from datetime import datetime, timezone
+from typing import Literal
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -7,10 +10,14 @@ from opencarbridge.telemetry import SyntheticAdapter, collect
 
 
 class Metric(BaseModel):
-    name: str
+    version: Literal[1] = 1
+    vehicle_id: str = "demo"
+    metric: str
     value: float
     unit: str
-    source: str = "synthetic"
+    observed_at: datetime
+    source: Literal["synthetic"] = "synthetic"
+    quality: Literal["valid"] = "valid"
 
 
 app = FastAPI(title="OpenCarBridge demo", version="0.1.0")
@@ -24,7 +31,8 @@ def health() -> dict[str, str]:
 @app.get("/v1/demo/telemetry")
 def telemetry() -> list[Metric]:
     frames = [Frame(1, bytes([0, 215]))]
+    observed_at = datetime.now(timezone.utc)
     return [
-        Metric(name=r.name, value=r.value, unit=r.unit)
+        Metric(metric=r.name, value=r.value, unit=r.unit, observed_at=observed_at)
         for r in collect(frames, SyntheticAdapter())
     ]
