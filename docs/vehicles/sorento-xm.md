@@ -1,8 +1,8 @@
 # 2010 Kia Sorento XM
 
-![Reference vehicle](https://commons.wikimedia.org/wiki/Special:FilePath/Kia_Sorento_2.2_CRDi_4WD_Vision_Schwarz.JPG?width=960)
+![Reference vehicle](../assets/sorento-xm/vehicle.jpg)
 
-Reference photograph: [Thomas doerfer](https://commons.wikimedia.org/wiki/File:Kia_Sorento_2.2_CRDi_4WD_Vision_Schwarz.JPG), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). External image pending local media import.
+Reference photograph: [Thomas doerfer](https://commons.wikimedia.org/wiki/File:Kia_Sorento_2.2_CRDi_4WD_Vision_Schwarz.JPG), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). 
 
 
 **Planned — not verified on a physical vehicle.**
