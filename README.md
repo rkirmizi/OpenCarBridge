@@ -22,6 +22,12 @@ flowchart LR
 
 Explore the [full Pajero concept](docs/vehicles/pajero-iv.md) or browse [Supported Vehicles](docs/vehicles.md) for other models.
 
+## OpenCarBridge control box concept
+
+![Original modular control box design](docs/assets/pajero-iv/enclosure.png)
+
+Concept illustration of the proposed modular enclosure and electronics. Not a manufactured or vehicle-validated design.
+
 ## Explore your vehicle
 
 - [2015 Mitsubishi Pajero IV concept](docs/vehicles/pajero-iv.md)
