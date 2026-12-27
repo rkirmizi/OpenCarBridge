@@ -2,6 +2,14 @@
 
 [English](README.md) | [Türkçe](README.tr.md)
 
+**Macera doğamızda var. Teknoloji avantajımız.**
+
+**Go Wild. Stay Connected.**
+
+![GO WILD hedeflenen araç görünümü](docs/assets/pajero-iv/Red%20Go%20Wild%20Mountain%20Expedition-1.png)
+
+*GO WILD — hedeflenen dış görünüm; yapay zekâ ile oluşturulmuş konsept, doğrulanmış modifikasyon değildir.*
+
 ![OpenCarBridge ürün konsepti](docs/assets/opencarbridge-concept.png)
 
 *Konsept görseli: donanım, boyutlar ve özellikler öneri niteliğindedir, doğrulanmamıştır.*

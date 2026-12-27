@@ -2,6 +2,14 @@
 
 [English](README.md) | [Türkçe](README.tr.md)
 
+**Adventure is in our nature. Technology is our advantage.**
+
+**Go Wild. Stay Connected.**
+
+![GO WILD expedition — target vehicle appearance](docs/assets/pajero-iv/Red%20Go%20Wild%20Mountain%20Expedition-1.png)
+
+*GO WILD — AI-generated target styling concept, not a validated vehicle modification.*
+
 ![OpenCarBridge product concept](docs/assets/opencarbridge-concept.png)
 
 *Concept artwork: hardware, dimensions and features are proposed, not validated.*
