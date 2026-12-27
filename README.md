@@ -1,6 +1,8 @@
 # OpenCarBridge
 
-<!-- Product concept artwork pending upload to docs/assets/opencarbridge-concept.png -->
+![OpenCarBridge product concept](docs/assets/opencarbridge-concept.png)
+
+*Concept artwork: hardware, dimensions and features are proposed, not validated.*
 
 ![Reference vehicle](docs/assets/pajero-iv/vehicle.jpg)
 
