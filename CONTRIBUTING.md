@@ -1,5 +1,7 @@
 # Contributing
 
+[Project home](README.md) | [Türkçe ana sayfa](README.tr.md)
+
 Use English for documentation, issues and commit messages. Open an atomic issue with acceptance criteria, dependencies and test plan. Branch from `develop` using `feature/<issue>-<slug>` or `fix/<issue>-<slug>`. Use Conventional Commits and pull requests targeting `develop`. Releases use a PR from `develop` to `main` and semantic version tags. No direct commits to permanent branches.
 
 ## Quality gates
@@ -10,3 +12,7 @@ Use English for documentation, issues and commit messages. Open an atomic issue 
 - Maintainer review before merge.
 
 These gates are planned; CI and branch protection are not yet configured. Record architecture decisions as ADRs. Never commit secrets, VINs or private vehicle captures. Report vulnerabilities privately to the maintainer.
+
+## Documentation localization
+
+Use `README.md` for English and `README.<language>.md` for translations (for example `README.tr.md`). Apply the same suffix convention to other Markdown documents. Each translated sibling must link to all existing language versions; every nested document must link to the project home using relative paths. Keep translations synchronized with source changes; never link to nonexistent translations.
