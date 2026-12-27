@@ -12,3 +12,7 @@ Use English for documentation, issues and commit messages. Open an atomic issue 
 - Maintainer review before merge.
 
 These gates are planned; CI and branch protection are not yet configured. Record architecture decisions as ADRs. Never commit secrets, VINs or private vehicle captures. Report vulnerabilities privately to the maintainer.
+
+## Documentation localization
+
+Use `README.md` for English and `README.<language>.md` for translations (for example `README.tr.md`). Apply the same suffix convention to other Markdown documents. Each translated sibling must link to all existing language versions; every nested document must link to the project home using relative paths. Keep translations synchronized with source changes; never link to nonexistent translations.
