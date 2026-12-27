@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Telemetry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "vehicle_id",
+    "metric",
+    "value",
+    "unit",
+    "observed_at",
+    "source",
+    "quality"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "vehicle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value": {
+      "type": [
+        "number",
+        "boolean",
+        "string",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "enum": [
+        "oem",
+        "accessory",
+        "synthetic"
+      ]
+    },
+    "quality": {
+      "enum": [
+        "valid",
+        "unavailable",
+        "invalid"
+      ]
+    }
+  }
+}
