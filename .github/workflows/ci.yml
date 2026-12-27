@@ -1,0 +1,15 @@
+name: CI
+on:
+  pull_request:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - run: docker compose run --rm dev ruff check .
+      - run: docker compose run --rm dev mypy src tests
+      - run: docker compose run --rm dev
