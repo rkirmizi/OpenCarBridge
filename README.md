@@ -1,2 +1,38 @@
 # OpenCarBridge
-A modular open-source bridge for adding connected comfort features to existing vehicles.
+
+Open-source modular connected comfort for existing vehicles.
+
+**Status:** pre-alpha; no validated vehicle compatibility.
+
+## Architecture (proposed)
+```mermaid
+flowchart TD
+ UI[Local UI] --> Host[Python Linux gateway]
+ Host --> MCU[Low-power MCU: ESP32 candidate]
+ MCU --> CAN[Protected CAN interface]
+ CAN --> Vehicle[Vehicle: initially listen-only]
+ Host --> Plugins[Vehicle adapters and feature plugins]
+ Host --> LTE[Optional LTE and GNSS]
+```
+The MCU handles watchdog, sleep and fail-silent behavior. Python hosts optional services. ESP-IDF is a candidate; compare alternatives and measure power before selecting hardware. Docker is for development and reproducible builds, not MCU runtime.
+
+## Roadmap
+| Target | Exit criteria |
+|---|---|
+| POC v0.1 | Simulator, passive bench CAN capture, power and fault tests |
+| MVP v0.2 | Pajero IV read-only telemetry, local UI, secure configuration, sleep/wake validation |
+| v0.3 Comfort | Individually validated window, mirror and climate modules |
+| v0.4 Connectivity | Authenticated LTE/GNSS, scheduling and signed updates |
+| v0.5 Expansion | Sorento XM adapter, display, camera and accessory modules |
+
+## Development
+Planned: Docker Compose, pinned Python and firmware toolchains, pytest, Ruff, mypy, CI and hardware-in-loop tests. Installation instructions will follow verified builds. Target 100% line and branch coverage for deterministic core and safety policy; coverage alone does not establish safety.
+
+## Contribution workflow
+Create atomic issues with acceptance criteria. Branch from develop, use Conventional Commits, open PRs targeting develop and require review and passing CI. Releases use develop-to-main PRs and version tags. No direct commits to either permanent branch.
+
+## Safety
+Bench first; passive observation before any vehicle actuation. Preserve OEM operation, fail silent, protect against automotive transients and never expose raw CAN remotely. Remote start remains research pending independent safety and legal review. No immobilizer bypass or safety-critical control. Not validated for public-road use.
+
+## License
+[GNU GPL v3](LICENSE).
