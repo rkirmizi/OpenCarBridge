@@ -1,5 +1,10 @@
 # OpenCarBridge
 
+![Reference vehicle](https://commons.wikimedia.org/wiki/Special:FilePath/Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg?width=960)
+
+Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). External image pending local media import.
+
+
 Open-source modular connected comfort for existing vehicles.
 
 **Status:** pre-alpha; no validated vehicle compatibility.
