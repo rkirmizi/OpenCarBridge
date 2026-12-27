@@ -2,6 +2,12 @@
 
 [Project home](../../README.md) | [Türkçe ana sayfa](../../README.tr.md)
 
+![GO WILD expedition — target vehicle appearance](../assets/pajero-iv/Red%20Go%20Wild%20Mountain%20Expedition-1.png)
+
+![GO WILD expedition — additional concept view](../assets/pajero-iv/Red%20Go%20Wild%20Mountain%20Expedition-2.png)
+
+*GO WILD — AI-generated target styling concept, not a validated vehicle modification.*
+
 ![Reference vehicle](../assets/pajero-iv/vehicle.jpg)
 
 Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 
