@@ -1,0 +1,12 @@
+# Contributing
+
+Use English for documentation, issues and commit messages. Open an atomic issue with acceptance criteria, dependencies and test plan. Branch from `develop` using `feature/<issue>-<slug>` or `fix/<issue>-<slug>`. Use Conventional Commits and pull requests targeting `develop`. Releases use a PR from `develop` to `main` and semantic version tags. No direct commits to permanent branches.
+
+## Quality gates
+- Reproducible Docker-based development and pinned dependencies.
+- Formatting, lint, static typing, unit and integration tests in CI.
+- Target 100% line and branch coverage for deterministic core and safety policy; review exclusions explicitly.
+- Firmware bench, fault injection and hardware-in-loop validation before vehicle deployment.
+- Maintainer review before merge.
+
+These gates are planned; CI and branch protection are not yet configured. Record architecture decisions as ADRs. Never commit secrets, VINs or private vehicle captures. Report vulnerabilities privately to the maintainer.
