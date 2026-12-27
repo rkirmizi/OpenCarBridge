@@ -1,0 +1,42 @@
+name: Vehicle Support Request
+description: Request support for a vehicle or variant
+title: "[Vehicle] "
+body:
+  - type: input
+    id: vehicle
+    attributes:
+      label: Make, model, model year
+      placeholder: Mitsubishi Pajero, 2015
+    validations:
+      required: true
+  - type: textarea
+    id: variant
+    attributes:
+      label: Variant details
+      description: Chassis/platform code, engine, transmission, trim and sales region. Do not provide full VIN.
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: Existing equipment and requested features
+    validations:
+      required: true
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technical evidence (optional)
+      description: ECU/BCM part numbers, diagnostic interface, known bus protocol, lawful documentation and anonymized passive captures. Remove identifiers and secrets.
+  - type: textarea
+    id: testing
+    attributes:
+      label: Availability for safe bench or passive validation
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Submission checklist
+      options:
+        - label: I have removed personal identifiers and understand support is not guaranteed.
+          required: true
