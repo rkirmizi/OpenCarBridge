@@ -1,9 +1,16 @@
 # Supported Vehicles
 
+[Back to project home](../README.md)
+
+## Vehicle guides
+
+- [2015 Mitsubishi Pajero IV](vehicles/pajero-iv.md)
+- [2010 Kia Sorento XM](vehicles/sorento-xm.md)
+
 | Vehicle | Variant | Status |
 |---|---|---|
 | Mitsubishi Pajero IV | 2015, 3.2 DI-D | Planned |
-| Kia Sorento XM | Variant to be confirmed | Planned |
+| Kia Sorento XM | 2010, engine to be confirmed | Planned |
 
 No physical vehicle compatibility has been verified. Request a vehicle using the [Vehicle Support Request](https://github.com/rkirmizi/OpenCarBridge/issues/new?template=vehicle-support.yml).
 
