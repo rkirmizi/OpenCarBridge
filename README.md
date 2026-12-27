@@ -33,13 +33,14 @@ Explore the [full Pajero concept](docs/vehicles/pajero-iv.md) or browse [Support
 
 Both are planned, not verified.
 
-## Three-tier architecture (proposed)
+## Offline-first, three-tier architecture (proposed)
 
 OpenCarBridge is a monorepo with three independently deployable components.
 
 ```mermaid
 flowchart LR
- M[Mobile: iOS and Android] <-->|HTTPS| B[Backend API]
+ M[Mobile: iOS and Android] <-->|HTTPS - remote| B[Backend API]
+ M <-->|Authenticated BLE - local| V[Vehicle controller]
  B <-->|Authenticated encrypted device channel| V[Vehicle controller]
  V --- C[Protected vehicle interfaces]
 ```
@@ -52,11 +53,24 @@ flowchart LR
 
 The existing Python simulator remains in its current location until migration and CI are updated together. MQTT over TLS is a candidate device transport, not a finalized decision.
 
+## Three operating modes
+
+| Mode | Connection | Intended behavior |
+|---|---|---|
+| Local | Authenticated Bluetooth Low Energy | Read telemetry, configure preferences and request individually validated comfort functions without internet or backend |
+| Remote | Internet and backend | Authenticated remote telemetry and supported commands |
+| Autonomous | On-device policy and persistent configuration | Selected validated behaviors without a phone or server |
+
+Local operation is a core requirement, not an optional cloud feature. The mobile app prefers an authenticated local session when available and clearly reports connection state. Remote fallback must not silently replay commands. Both transports use versioned semantic commands and the same vehicle-side authorization and safety policy; raw CAN is never exposed.
+
+The controller retains versioned preferences in protected persistent storage, including selected window, mirror, lock and sunroof behavior where supported. Pairing requires explicit owner authorization, encrypted authenticated sessions, replay protection and a local revocation/reset path. BLE signal strength or disconnection alone must never trigger locking or closure. Occupant/key safety, OEM anti-pinch protection, vehicle state and per-capability validation are prerequisites. Unsupported or uncertain functions remain disabled. Offline operation must preserve OEM controls and fail safely.
+
 ## Architecture (proposed)
 ```mermaid
 flowchart TD
- UI[Local UI] --> Host[Python Linux gateway]
- Host --> MCU[Low-power MCU: ESP32 candidate]
+ UI[Mobile local UI] <-->|BLE| MCU[Low-power MCU: ESP32 candidate]
+ Host[Optional Python Linux gateway] --> MCU
+ MCU --- Config[Persistent configuration and safety policy]
  MCU --> CAN[Protected CAN interface]
  CAN --> Vehicle[Vehicle: initially listen-only]
  Host --> Plugins[Vehicle adapters and feature plugins]
@@ -67,8 +81,8 @@ The MCU handles watchdog, sleep and fail-silent behavior. Python hosts optional 
 ## Roadmap
 | Target | Exit criteria |
 |---|---|
-| POC v0.1 | Simulator, passive bench CAN capture, power and fault tests |
-| MVP v0.2 | Pajero IV read-only telemetry, local UI, secure configuration, sleep/wake validation |
+| POC v0.1 | Simulator, BLE transport prototype, passive bench CAN capture, power and fault tests |
+| MVP v0.2 | Pajero IV read-only telemetry, offline BLE local UI, secure persistent configuration, sleep/wake validation |
 | v0.3 Comfort | Individually validated window, mirror and climate modules |
 | v0.4 Connectivity | Authenticated LTE/GNSS, scheduling and signed updates |
 | v0.5 Expansion | Sorento XM adapter, display, camera and accessory modules |
