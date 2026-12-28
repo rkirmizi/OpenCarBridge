@@ -9,6 +9,10 @@ services:
     environment:
       OCB_ENV: ${OCB_ENV:-production}
       OCB_DEBUG: ${OCB_DEBUG:-0}
+      OCB_DEVICE_ID: ${OCB_DEVICE_ID:-}
+      OCB_DEVICE_TOKEN_SHA256: ${OCB_DEVICE_TOKEN_SHA256:-}
+      OCB_DEVICE_VEHICLE_ID: ${OCB_DEVICE_VEHICLE_ID:-}
+      OCB_DATABASE_URL: ${OCB_DATABASE_URL:-}
     command: ["uvicorn", "opencarbridge.api:app", "--host", "0.0.0.0", "--port", "8000"]
     ports: ["127.0.0.1:8000:8000"]
     cap_drop: [ALL]
