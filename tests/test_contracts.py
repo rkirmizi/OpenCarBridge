@@ -24,3 +24,24 @@ def test_contract(kind: str) -> None:
             assert not validator.is_valid({**fixture, **patch})
         assert not validator.is_valid({**fixture, "unexpected": True})
         assert not validator.is_valid({k: v for k, v in fixture.items() if k != "vehicle_id"})
+
+
+@pytest.mark.parametrize(
+    ("quality", "value", "expected"),
+    [
+        ("valid", 0, True),
+        ("valid", False, True),
+        ("valid", "demo", True),
+        ("valid", None, False),
+        ("unavailable", None, True),
+        ("unavailable", 0, False),
+        ("invalid", None, True),
+        ("invalid", 12.6, False),
+    ],
+)
+def test_telemetry_quality_value(
+    quality: str, value: object, expected: bool
+) -> None:
+    validator = Draft202012Validator(load("telemetry.schema.json"))
+    fixture = load("fixtures.json")["telemetry"][0]
+    assert validator.is_valid({**fixture, "quality": quality, "value": value}) == expected
