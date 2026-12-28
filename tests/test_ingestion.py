@@ -30,3 +30,16 @@ def test_ingestion(monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.post(
         path, json={**data, "observed_at": "invalid"}, headers=headers
     ).status_code == 422
+    for quality, value, status in (
+        ("valid", 0, 200),
+        ("valid", False, 200),
+        ("valid", "demo", 200),
+        ("valid", None, 422),
+        ("unavailable", None, 200),
+        ("unavailable", 0, 422),
+        ("invalid", None, 200),
+        ("invalid", 12.6, 422),
+    ):
+        assert client.post(
+            path, json={**data, "quality": quality, "value": value}, headers=headers
+        ).status_code == status
