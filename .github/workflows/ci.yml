@@ -13,3 +13,9 @@ jobs:
       - run: docker compose run --rm dev ruff check .
       - run: docker compose run --rm dev mypy src tests
       - run: docker compose run --rm dev
+
+      - name: PostgreSQL integration tests
+        run: docker compose -f compose.postgres.yaml up --build --abort-on-container-exit --exit-code-from integration
+      - name: Clean up PostgreSQL test environment
+        if: always()
+        run: docker compose -f compose.postgres.yaml down -v
