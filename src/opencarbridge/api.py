@@ -6,9 +6,13 @@ from typing import Literal, Self
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictStr, model_validator
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from opencarbridge.can import Frame
 from opencarbridge.config import debug_enabled
 from opencarbridge.device_identity import authenticate_device
+from opencarbridge.models import TelemetryReading
+from opencarbridge.storage import store_reading
 from opencarbridge.telemetry import SyntheticAdapter, collect
 
 
@@ -73,4 +77,17 @@ def ingest(
     vehicle_id = os.getenv("OCB_DEVICE_VEHICLE_ID")
     if not vehicle_id or reading.vehicle_id != vehicle_id:
         raise HTTPException(status_code=403, detail="Vehicle not assigned")
-    return {"status": "validated", "device_id": device_id}
+    url = os.getenv("OCB_DATABASE_URL")
+    if not url:
+        raise HTTPException(status_code=503, detail="Storage unavailable")
+    record = TelemetryReading(
+        device_id=device_id, vehicle_id=reading.vehicle_id, metric=reading.metric,
+        version=reading.version, value=reading.value, unit=reading.unit,
+        observed_at=reading.observed_at, received_at=datetime.now(timezone.utc),
+        source=reading.source, quality=reading.quality,
+    )
+    try:
+        store_reading(url, record)
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Storage unavailable") from None
+    return {"status": "stored", "device_id": device_id}

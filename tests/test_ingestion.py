@@ -1,6 +1,8 @@
 import hashlib
 
 import pytest
+from sqlalchemy.exc import SQLAlchemyError
+from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 
 from opencarbridge.api import app
@@ -21,8 +23,17 @@ def test_ingestion(monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.post(path, json=data).status_code == 401
     assert client.post(path, json=data, headers=headers).status_code == 403
     monkeypatch.setenv("OCB_DEVICE_VEHICLE_ID", "demo")
+    monkeypatch.delenv("OCB_DATABASE_URL", raising=False)
+    assert client.post(path, json=data, headers=headers).status_code == 503
+    monkeypatch.setenv("OCB_DATABASE_URL", "test")
+    store = MagicMock(side_effect=SQLAlchemyError("private"))
+    monkeypatch.setattr("opencarbridge.api.store_reading", store)
+    response = client.post(path, json=data, headers=headers)
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Storage unavailable"}
+    store.side_effect = None
     assert client.post(path, json=data, headers=headers).json() == {
-        "status": "validated", "device_id": "bench",
+        "status": "stored", "device_id": "bench",
     }
     assert client.post(
         path, json={**data, "vehicle_id": "other"}, headers=headers
