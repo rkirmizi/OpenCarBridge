@@ -97,7 +97,16 @@ MCU watchdog, uyku ve hata halinde sessiz kalma davranışını yönetir. Python
 
 ## Geliştirme
 
-Planlanan: Docker Compose, sabitlenmiş Python ve firmware araç zincirleri, pytest, Ruff, mypy, CI ve donanım döngü içi testler. Kurulum talimatları doğrulanmış derlemeleri takip edecektir. Deterministik çekirdek ve güvenlik politikası için hedef %100 satır ve dal kapsamıdır; kapsam tek başına güvenliği kanıtlamaz.
+Docker ve Docker Compose v2 gereklidir; ana makinede Python kurulumu gerekmez. Depo kökünde çalıştırın:
+
+```sh
+docker compose build
+docker compose run --rm dev ruff check .
+docker compose run --rm dev mypy src tests
+docker compose run --rm dev
+```
+
+Test konteyneri ağ erişimi olmadan çalışır. CI aynı komutları kullanır; mevcut test komutu %100 toplam dal dahil kapsam gerektirir. Firmware araç zinciri ve donanım testleri henüz planlanmaktadır. Kapsam tek başına güvenliği kanıtlamaz. develop ve main için önerilen koruma: PR, en az bir onay, başarılı `quality` kontrolü ve doğrudan push engeli. Bu ayarların etkinliği ayrıca doğrulanmalıdır.
 
 ## Katkı süreci
 
