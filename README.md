@@ -14,11 +14,6 @@
 
 *Concept artwork: hardware, dimensions and features are proposed, not validated.*
 
-![Reference vehicle](docs/assets/pajero-iv/vehicle.jpg)
-
-Reference photograph: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 
-
-
 Open-source modular connected comfort for existing vehicles.
 
 **Status:** pre-alpha; no validated vehicle compatibility.
