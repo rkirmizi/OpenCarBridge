@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictStr, model_validator
 
 from opencarbridge.can import Frame
+from opencarbridge.config import debug_enabled
 from opencarbridge.device_identity import authenticate_device
 from opencarbridge.telemetry import SyntheticAdapter, collect
 
@@ -23,6 +24,7 @@ class Metric(BaseModel):
 
 
 app = FastAPI(title="OpenCarBridge demo", version="0.1.0")
+app.state.diagnostics_enabled = debug_enabled()
 
 
 @app.get("/health")
