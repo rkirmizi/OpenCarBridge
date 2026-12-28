@@ -95,6 +95,10 @@ MCU watchdog, uyku ve hata halinde sessiz kalma davranışını yönetir. Python
 | v0.4 Bağlantı | Kimliği doğrulanmış LTE/GNSS, zamanlama ve imzalı güncellemeler |
 | v0.5 Genişleme | Sorento XM adaptörü, ekran, kamera ve aksesuar modülleri |
 
+## Teknik dokümantasyon
+
+[Donanım, güç bütçesi, bağlantılar ve Pajero montaj kılavuzu](docs/technical/README.md).
+
 ## Geliştirme
 
 Docker ve Docker Compose v2 gereklidir; ana makinede Python kurulumu gerekmez. Depo kökünde çalıştırın:
