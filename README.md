@@ -92,6 +92,10 @@ The MCU handles watchdog, sleep and fail-silent behavior. Python hosts optional 
 | v0.4 Connectivity | Authenticated LTE/GNSS, scheduling and signed updates |
 | v0.5 Expansion | Sorento XM adapter, display, camera and accessory modules |
 
+## Technical documentation
+
+[Hardware, power budget, wiring and Pajero installation handbook](docs/technical/README.md).
+
 ## Development
 Docker and Docker Compose v2 are required; no host Python installation is needed. Run from the repository root:
 
