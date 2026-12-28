@@ -10,10 +10,6 @@
 
 *GO WILD — AI-generated target styling concept, not a validated vehicle modification.*
 
-![OpenCarBridge product concept](docs/assets/opencarbridge-concept.png)
-
-*Concept artwork: hardware, dimensions and features are proposed, not validated.*
-
 Open-source modular connected comfort for existing vehicles.
 
 **Status:** pre-alpha; no validated vehicle compatibility.
