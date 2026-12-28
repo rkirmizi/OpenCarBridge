@@ -10,13 +10,13 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
-    volumes:
-      - ./db/migrations/001_telemetry.sql:/docker-entrypoint-initdb.d/001_telemetry.sql:ro
   integration:
     build: .
     depends_on:
       postgres:
         condition: service_healthy
     environment:
+      OCB_DATABASE_URL: postgresql+psycopg://ocb:local-test-only@postgres/ocb
       OCB_TEST_DATABASE_URL: postgresql+psycopg://ocb:local-test-only@postgres/ocb
-    command: ["pytest", "-q", "tests/integration"]
+    command: ["sh", "-ec", "alembic upgrade head && alembic downgrade base && alembic upgrade head && pytest -q tests/integration"]
+
