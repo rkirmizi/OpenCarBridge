@@ -1,0 +1,13 @@
+name: Firmware host tests
+on:
+  pull_request:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  firmware-host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: c++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/include firmware/tests/core_test.cpp -o /tmp/ocb-core-test
+      - run: /tmp/ocb-core-test
