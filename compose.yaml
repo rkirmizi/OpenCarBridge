@@ -6,6 +6,9 @@ services:
     security_opt: [no-new-privileges:true]
   api:
     build: .
+    environment:
+      OCB_ENV: ${OCB_ENV:-production}
+      OCB_DEBUG: ${OCB_DEBUG:-0}
     command: ["uvicorn", "opencarbridge.api:app", "--host", "0.0.0.0", "--port", "8000"]
     ports: ["127.0.0.1:8000:8000"]
     cap_drop: [ALL]
