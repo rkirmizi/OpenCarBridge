@@ -21,3 +21,5 @@ From the repository root run `cp -n .env.example .env` (or `make setup`) and edi
 Restart/recreate the API after edits. Keep tokens and connection credentials private. Integration credentials are disposable and independent of API configuration.
 
 Telemetry ingestion now requires OCB_DATABASE_URL pointing to a migrated PostgreSQL database. Without it, ingestion returns 503. Success is reported only after commit. The demo endpoint remains synthetic.
+
+The API creates one database engine per process at startup and disposes it on shutdown. Each write uses its own session and transaction. Restart the API after changing the database URL.

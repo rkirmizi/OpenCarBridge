@@ -1,15 +1,19 @@
 """Local, synthetic-only API; not a production device endpoint."""
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Literal, Self
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictStr, model_validator
 
+from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from opencarbridge.can import Frame
 from opencarbridge.config import debug_enabled
+from opencarbridge.database import make_engine
 from opencarbridge.device_identity import authenticate_device
 from opencarbridge.models import TelemetryReading
 from opencarbridge.storage import store_reading
@@ -27,7 +31,20 @@ class Metric(BaseModel):
     quality: Literal["valid"] = "valid"
 
 
-app = FastAPI(title="OpenCarBridge demo", version="0.1.0")
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    url = os.getenv("OCB_DATABASE_URL")
+    engine = make_engine(url) if url else None
+    application.state.engine = engine
+    try:
+        yield
+    finally:
+        application.state.engine = None
+        if engine is not None:
+            engine.dispose()
+
+
+app = FastAPI(title="OpenCarBridge demo", version="0.1.0", lifespan=lifespan)
 app.state.diagnostics_enabled = debug_enabled()
 
 
@@ -72,13 +89,14 @@ class IngestMetric(BaseModel):
 @app.post("/v1/device/telemetry")
 def ingest(
     reading: IngestMetric,
+    request: Request,
     device_id: str = Depends(authenticate_device),
 ) -> dict[str, str]:
     vehicle_id = os.getenv("OCB_DEVICE_VEHICLE_ID")
     if not vehicle_id or reading.vehicle_id != vehicle_id:
         raise HTTPException(status_code=403, detail="Vehicle not assigned")
-    url = os.getenv("OCB_DATABASE_URL")
-    if not url:
+    engine: Engine | None = getattr(request.app.state, "engine", None)
+    if engine is None:
         raise HTTPException(status_code=503, detail="Storage unavailable")
     record = TelemetryReading(
         device_id=device_id, vehicle_id=reading.vehicle_id, metric=reading.metric,
@@ -87,7 +105,7 @@ def ingest(
         source=reading.source, quality=reading.quality,
     )
     try:
-        store_reading(url, record)
+        store_reading(engine, record)
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Storage unavailable") from None
     return {"status": "stored", "device_id": device_id}

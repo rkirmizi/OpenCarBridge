@@ -48,15 +48,16 @@ def test_api_persistence(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OCB_DEVICE_ID", "integration-api")
     monkeypatch.setenv("OCB_DEVICE_TOKEN_SHA256", hashlib.sha256(b"test").hexdigest())
     monkeypatch.setenv("OCB_DEVICE_VEHICLE_ID", "demo")
-    response = TestClient(app).post(
-        "/v1/device/telemetry",
-        headers={"Authorization": "Bearer test"},
-        json={
-            "version": 1, "vehicle_id": "demo", "metric": "temperature",
-            "value": None, "unit": None, "observed_at": "2026-01-01T00:00:00Z",
-            "source": "synthetic", "quality": "unavailable",
-        },
-    )
+    with TestClient(app) as client:
+        response = client.post(
+            "/v1/device/telemetry",
+            headers={"Authorization": "Bearer test"},
+            json={
+                "version": 1, "vehicle_id": "demo", "metric": "temperature",
+                "value": None, "unit": None, "observed_at": "2026-01-01T00:00:00Z",
+                "source": "synthetic", "quality": "unavailable",
+            },
+        )
     assert response.json() == {"status": "stored", "device_id": "integration-api"}
     engine = make_engine(url)
     try:
