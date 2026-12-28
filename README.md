@@ -120,3 +120,5 @@ Bench first; passive observation before any vehicle actuation. Preserve OEM oper
 ## Supported Vehicles
 
 Initial targets: 2015 Mitsubishi Pajero IV 3.2 DI-D and Kia Sorento XM (variant pending). Both are planned, not verified. See the [compatibility catalog](docs/vehicles.md) or [request vehicle support](https://github.com/rkirmizi/OpenCarBridge/issues/new?template=vehicle-support.yml).
+
+Installation: [INSTALL.md](INSTALL.md).
