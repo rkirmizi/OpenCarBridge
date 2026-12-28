@@ -44,7 +44,7 @@ flowchart LR
 
 ## Control box concept
 
-![Original enclosure concept](../assets/pajero-iv/enclosure.png)
+![OpenCarBridge product concept](../assets/opencarbridge-concept.png)
 
 Concept artwork — not a validated installation.
 
