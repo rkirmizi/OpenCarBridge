@@ -1,0 +1,54 @@
+{
+  "telemetry": [
+    {
+      "version": 1,
+      "vehicle_id": "demo",
+      "metric": "battery_voltage",
+      "value": 12.6,
+      "unit": "V",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "source": "synthetic",
+      "quality": "valid"
+    },
+    {
+      "version": 1,
+      "vehicle_id": "demo",
+      "metric": "battery_voltage",
+      "value": null,
+      "unit": "V",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "source": "synthetic",
+      "quality": "unavailable"
+    },
+    {
+      "version": 1,
+      "vehicle_id": "demo",
+      "metric": "battery_voltage",
+      "value": null,
+      "unit": "V",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "source": "synthetic",
+      "quality": "invalid"
+    }
+  ],
+  "alert": [
+    {
+      "version": 1,
+      "vehicle_id": "demo",
+      "code": "DEMO",
+      "source": "oem",
+      "severity": "warning",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "active": true
+    },
+    {
+      "version": 1,
+      "vehicle_id": "demo",
+      "code": "DEMO",
+      "source": "threshold",
+      "severity": "warning",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "active": true
+    }
+  ]
+}
