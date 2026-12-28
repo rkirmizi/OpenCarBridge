@@ -26,6 +26,6 @@ def test_store(monkeypatch: pytest.MonkeyPatch, fail: bool) -> None:
         with pytest.raises(SQLAlchemyError):
             store_reading(engine, reading)
     else:
-        store_reading("test", reading)
+        store_reading(engine, reading)
     session.add.assert_called_once_with(reading)
     engine.dispose.assert_not_called()
