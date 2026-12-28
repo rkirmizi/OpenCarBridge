@@ -32,3 +32,41 @@ def test_postgres_round_trip() -> None:
             session.delete(reading)
     finally:
         engine.dispose()
+
+
+def test_api_persistence(monkeypatch: pytest.MonkeyPatch) -> None:
+    import hashlib
+
+    from fastapi.testclient import TestClient
+
+    from opencarbridge.api import app
+
+    url = os.getenv("OCB_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("Requires isolated PostgreSQL integration service")
+    monkeypatch.setenv("OCB_DATABASE_URL", url)
+    monkeypatch.setenv("OCB_DEVICE_ID", "integration-api")
+    monkeypatch.setenv("OCB_DEVICE_TOKEN_SHA256", hashlib.sha256(b"test").hexdigest())
+    monkeypatch.setenv("OCB_DEVICE_VEHICLE_ID", "demo")
+    response = TestClient(app).post(
+        "/v1/device/telemetry",
+        headers={"Authorization": "Bearer test"},
+        json={
+            "version": 1, "vehicle_id": "demo", "metric": "temperature",
+            "value": None, "unit": None, "observed_at": "2026-01-01T00:00:00Z",
+            "source": "synthetic", "quality": "unavailable",
+        },
+    )
+    assert response.json() == {"status": "stored", "device_id": "integration-api"}
+    engine = make_engine(url)
+    try:
+        with transaction(engine) as session:
+            result: object = session.execute(text(
+                "SELECT count(*) FROM telemetry_reading WHERE device_id = 'integration-api'"
+            )).scalar_one()
+            assert result == 1
+            session.execute(text(
+                "DELETE FROM telemetry_reading WHERE device_id = 'integration-api'"
+            ))
+    finally:
+        engine.dispose()
