@@ -15,7 +15,6 @@ def test_store(monkeypatch: pytest.MonkeyPatch, fail: bool) -> None:
     session = context.__enter__.return_value
     if fail:
         session.add.side_effect = SQLAlchemyError("test")
-    monkeypatch.setattr("opencarbridge.storage.make_engine", lambda url: engine)
     monkeypatch.setattr("opencarbridge.storage.transaction", lambda engine: context)
     now = datetime.now(timezone.utc)
     reading = TelemetryReading(
@@ -25,8 +24,8 @@ def test_store(monkeypatch: pytest.MonkeyPatch, fail: bool) -> None:
     )
     if fail:
         with pytest.raises(SQLAlchemyError):
-            store_reading("test", reading)
+            store_reading(engine, reading)
     else:
         store_reading("test", reading)
     session.add.assert_called_once_with(reading)
-    engine.dispose.assert_called_once()
+    engine.dispose.assert_not_called()
