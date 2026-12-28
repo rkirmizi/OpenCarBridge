@@ -25,7 +25,7 @@ def test_ingestion(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OCB_DEVICE_VEHICLE_ID", "demo")
     monkeypatch.delenv("OCB_DATABASE_URL", raising=False)
     assert client.post(path, json=data, headers=headers).status_code == 503
-    monkeypatch.setenv("OCB_DATABASE_URL", "test")
+    monkeypatch.setattr(app.state, "engine", MagicMock(), raising=False)
     store = MagicMock(side_effect=SQLAlchemyError("private"))
     monkeypatch.setattr("opencarbridge.api.store_reading", store)
     response = client.post(path, json=data, headers=headers)
