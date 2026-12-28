@@ -14,10 +14,6 @@
 
 *Konsept görseli: donanım, boyutlar ve özellikler öneri niteliğindedir, doğrulanmamıştır.*
 
-![Referans araç](docs/assets/pajero-iv/vehicle.jpg)
-
-Referans fotoğraf: [Navigator84](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_IV_LWB_facelift_China_2015-04-13.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
 Mevcut araçlar için açık kaynaklı, modüler, bağlantılı konfor sistemi.
 
 **Durum:** pre-alpha; doğrulanmış araç uyumluluğu yoktur.
