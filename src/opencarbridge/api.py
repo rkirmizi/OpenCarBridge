@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Literal, Self
 
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictStr, model_validator
 
 from opencarbridge.can import Frame
 from opencarbridge.device_identity import authenticate_device
@@ -50,7 +50,7 @@ class IngestMetric(BaseModel):
     version: Literal[1]
     vehicle_id: str = Field(min_length=1)
     metric: str = Field(min_length=1)
-    value: float | bool | str | None = Field(strict=False)
+    value: StrictFloat | StrictBool | StrictStr | None
     unit: str | None
     observed_at: AwareDatetime
     source: Literal["synthetic"]
