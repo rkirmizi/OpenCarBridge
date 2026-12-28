@@ -7,13 +7,12 @@ must come from authenticated, authorized ingestion, not arbitrary client claims.
 
 Apply on an empty development PostgreSQL database with:
 ```sh
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_telemetry.sql
+OCB_DATABASE_URL="$DATABASE_URL" alembic upgrade head
 ```
 
 History queries must filter by authorized vehicle and metric, order by observed_at
 and id descending, and use bounded keyset pagination. Parameterize all inputs.
 The index supports that query shape. No public database port is required.
 
-This migration is a foundation only: API persistence, database roles, migration
-tracking, retention, replay protection and PostgreSQL integration tests remain
-pending. Existing synthetic API behavior is unchanged. Do not deploy to production.
+This migration is a foundation only: API persistence, database roles, retention and replay protection remain
+pending. Existing synthetic API behavior is unchanged. Do not deploy to production. Alembic is authoritative for fresh databases; the original SQL is historical reference only. Existing manually initialized databases require schema verification before any Alembic stamp.
