@@ -127,3 +127,5 @@ Kabul ölçütleriyle atomik işler açın. develop dalından başlayın, Conven
 ## Desteklenen araçlar
 
 İlk hedefler: 2015 Mitsubishi Pajero IV 3.2 DI-D ve Kia Sorento XM (varyant bekliyor). Her ikisi de planlanmıştır, doğrulanmamıştır. [Uyumluluk kataloğu](docs/vehicles.md) veya [araç desteği talebi](https://github.com/rkirmizi/OpenCarBridge/issues/new?template=vehicle-support.yml).
+
+Kurulum: [INSTALL.md](INSTALL.md).
