@@ -24,7 +24,7 @@ def test_postgres_round_trip() -> None:
             session.add(reading)
             session.flush()
             assert reading.id is not None
-            result = session.execute(
+            result: object = session.execute(
                 text("SELECT jsonb_typeof(value) FROM telemetry_reading WHERE id = :id"),
                 {"id": reading.id},
             ).scalar_one()
