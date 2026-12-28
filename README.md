@@ -93,7 +93,16 @@ The MCU handles watchdog, sleep and fail-silent behavior. Python hosts optional 
 | v0.5 Expansion | Sorento XM adapter, display, camera and accessory modules |
 
 ## Development
-Planned: Docker Compose, pinned Python and firmware toolchains, pytest, Ruff, mypy, CI and hardware-in-loop tests. Installation instructions will follow verified builds. Target 100% line and branch coverage for deterministic core and safety policy; coverage alone does not establish safety.
+Docker and Docker Compose v2 are required; no host Python installation is needed. Run from the repository root:
+
+```sh
+docker compose build
+docker compose run --rm dev ruff check .
+docker compose run --rm dev mypy src tests
+docker compose run --rm dev
+```
+
+The test container runs without network access. CI uses the same commands; the current test command requires 100% combined coverage with branch measurement enabled. Firmware toolchains and hardware-in-loop tests remain planned. Coverage alone does not establish safety. Recommended protection for develop and main: require PRs, at least one approval, the `quality` check, and block direct pushes. Actual enforcement must be verified separately.
 
 ## Contribution workflow
 Create atomic issues with acceptance criteria. Branch from develop, use Conventional Commits, open PRs targeting develop and require review and passing CI. Releases use develop-to-main PRs and version tags. No direct commits to either permanent branch.
