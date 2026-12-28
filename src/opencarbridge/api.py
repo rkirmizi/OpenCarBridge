@@ -1,10 +1,10 @@
 """Local, synthetic-only API; not a production device endpoint."""
 import os
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Literal, Self
 
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from opencarbridge.can import Frame
 from opencarbridge.device_identity import authenticate_device
@@ -50,11 +50,17 @@ class IngestMetric(BaseModel):
     version: Literal[1]
     vehicle_id: str = Field(min_length=1)
     metric: str = Field(min_length=1)
-    value: float
-    unit: str
+    value: float | bool | str | None = Field(strict=False)
+    unit: str | None
     observed_at: AwareDatetime
     source: Literal["synthetic"]
-    quality: Literal["valid"]
+    quality: Literal["valid", "unavailable", "invalid"]
+
+    @model_validator(mode="after")
+    def check_quality(self) -> Self:
+        if (self.quality == "valid") != (self.value is not None):
+            raise ValueError("Value must match reading quality")
+        return self
 
 
 @app.post("/v1/device/telemetry")
