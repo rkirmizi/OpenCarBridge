@@ -9,14 +9,16 @@ Updated: 2026-12-31. Verify current develop, PRs and CI before resuming; this is
 - Docker development and isolated PostgreSQL integration, root and component INSTALL/Makefiles, environment example, opt-in development diagnostics.
 - C++17 portable firmware core and fake reader tests. No physical vehicle validation yet.
 
-## PRs #52–#53 (merged)
+## PRs #52–#54 (merged)
 Shared SQLAlchemy engine per API process via FastAPI lifespan, separate sessions/transactions, and disposal at shutdown. Merged to develop on 2026-12-28.
 Per-device telemetry idempotency keys and atomic duplicate rejection. PR #53 merged on 2026-12-31.
+Fail-closed user authentication, per-vehicle authorization, HTTPS enforcement, keyset telemetry history, and a server entrypoint. PR #54 merged on 2026-12-31.
 
-## Resume here
-1. Keep database configuration and migration instructions aligned; isolated PostgreSQL Compose is for integration tests only, and the API needs a user-supplied `OCB_DATABASE_URL`.
-2. Verify and merge the current backend authorization/history/TLS branch for #19. User provisioning and token lifecycle remain operational follow-ups; the API stays a synthetic-only prototype.
-3. Continue mobile offline BLE (#30, #20), vehicle profiles (#26), telemetry (#18), and isolated hardware bench (#8, #21, #3, #4). Physical measurements and hardware selection remain pending.
+## Current gaps
+- Issue #19 has the synthetic-only API foundation; production user provisioning and token lifecycle remain operational follow-ups.
+- Software-only work adds immutable versioned vehicle profile/evidence storage, authenticated read-only profile comparison and capability catalog, threshold transition logic, and a synthetic Flutter dashboard.
+- Profile ingestion/approval, persisted threshold preferences, push notifications, authenticated offline BLE pairing/revocation, and real telemetry transports remain unimplemented.
+- Flutter widget tests and an iOS no-codesign build pass locally on Flutter 3.50.1. Android build is blocked by missing SDK command-line tools; physical bench capture, power measurements, watchdog validation, and vehicle compatibility require isolated hardware. Do not close #3, #4, #8, #21, #20 or #30 until their full acceptance criteria are independently verified.
 
 ## Working agreements
 - Feature branches from develop; PRs to develop use squash and required CI (Ruff, strict mypy, 100% branch coverage, PostgreSQL integration, firmware host tests). Main uses merge commits.

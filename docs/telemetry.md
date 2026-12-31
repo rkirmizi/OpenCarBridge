@@ -2,4 +2,14 @@
 
 [Project home](../README.md) | [Türkçe ana sayfa](../README.tr.md)
 
-Planned capability catalog: fuel level and range, individual tire pressures, battery voltage, coolant temperature, odometer, ambient temperature, atmospheric pressure, altitude, doors, windows, locks, lights, HVAC and OEM warnings. Every capability is independently validated per vehicle variant. Unsupported values are unavailable, never zero. Display observation time and derive freshness per metric; parked sensors may sleep. Distinguish OEM warnings from configurable thresholds. Fuel threshold is user-configurable; use hysteresis and deduplication. Preserve OEM warning semantics and do not clear diagnostic codes. History and push notifications require consent and access control. Synthetic readings must be explicitly labeled.
+Capability evidence is recorded independently per reference profile revision.
+Unsupported or unvalidated values are unavailable, never zero. Telemetry history
+preserves observation time and quality; the profile capability catalog can
+provide a freshness interval. Parked sensors may sleep, so stale values must not
+be presented as current.
+
+The threshold evaluator emits only state transitions and uses configurable
+hysteresis; unavailable readings do not clear an active alert. OEM warnings
+remain separate signals and retain their OEM source/severity. This prototype
+does not persist user threshold preferences or send push notifications.
+Synthetic readings must be explicitly labeled.

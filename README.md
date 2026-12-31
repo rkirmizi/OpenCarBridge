@@ -52,7 +52,7 @@ flowchart LR
 
 - `vehicle/`: low-power MCU firmware, hardware interfaces, vehicle adapters and optional gateway.
 - `backend/`: Python API, device identity, telemetry, alerts and command lifecycle.
-- `mobile/`: shared mobile application for iOS and Android; framework selection pending.
+- `mobile/`: shared Flutter application for iOS and Android; synthetic display-only dashboard scaffold.
 - `contracts/`: versioned telemetry and command schemas shared across components.
 - `infra/`: reproducible development and deployment infrastructure.
 
