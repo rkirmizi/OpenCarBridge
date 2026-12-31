@@ -9,12 +9,13 @@ Updated: 2026-12-31. Verify current develop, PRs and CI before resuming; this is
 - Docker development and isolated PostgreSQL integration, root and component INSTALL/Makefiles, environment example, opt-in development diagnostics.
 - C++17 portable firmware core and fake reader tests. No physical vehicle validation yet.
 
-## PR #52 (merged)
+## PRs #52–#53 (merged)
 Shared SQLAlchemy engine per API process via FastAPI lifespan, separate sessions/transactions, and disposal at shutdown. Merged to develop on 2026-12-28.
+Per-device telemetry idempotency keys and atomic duplicate rejection. PR #53 merged on 2026-12-31.
 
 ## Resume here
 1. Keep database configuration and migration instructions aligned; isolated PostgreSQL Compose is for integration tests only, and the API needs a user-supplied `OCB_DATABASE_URL`.
-2. Continue #19: authenticated user/vehicle authorization, bounded telemetry history, and TLS transport design/tests. The current unmerged feature branch adds per-device telemetry idempotency keys; do not close the issue until all acceptance criteria are met.
+2. Verify and merge the current backend authorization/history/TLS branch for #19. User provisioning and token lifecycle remain operational follow-ups; the API stays a synthetic-only prototype.
 3. Continue mobile offline BLE (#30, #20), vehicle profiles (#26), telemetry (#18), and isolated hardware bench (#8, #21, #3, #4). Physical measurements and hardware selection remain pending.
 
 ## Working agreements

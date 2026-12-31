@@ -7,13 +7,23 @@ services:
   api:
     build: .
     environment:
-      OCB_ENV: ${OCB_ENV:-production}
+      OCB_ENV: ${OCB_ENV:-development}
       OCB_DEBUG: ${OCB_DEBUG:-0}
       OCB_DEVICE_ID: ${OCB_DEVICE_ID:-}
       OCB_DEVICE_TOKEN_SHA256: ${OCB_DEVICE_TOKEN_SHA256:-}
       OCB_DEVICE_VEHICLE_ID: ${OCB_DEVICE_VEHICLE_ID:-}
+      OCB_USER_CREDENTIALS_JSON: ${OCB_USER_CREDENTIALS_JSON:-}
       OCB_DATABASE_URL: ${OCB_DATABASE_URL:-}
-    command: ["uvicorn", "opencarbridge.api:app", "--host", "0.0.0.0", "--port", "8000"]
+      OCB_TLS_CERTFILE: ${OCB_TLS_CERTFILE:-}
+      OCB_TLS_KEYFILE: ${OCB_TLS_KEYFILE:-}
+      OCB_HOST: 0.0.0.0
+      OCB_PORT: "8000"
+    command: ["python", "-m", "opencarbridge.server"]
+    volumes:
+      - type: bind
+        source: ${OCB_TLS_DIR:-./tls}
+        target: /run/opencarbridge/tls
+        read_only: true
     ports: ["127.0.0.1:8000:8000"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

@@ -225,3 +225,6 @@ __marimo__/
 # Local environment variants
 .env.*
 !.env.example
+
+# Local TLS certificates and private keys
+/tls/

@@ -6,19 +6,23 @@ from datetime import datetime, timezone
 from typing import Literal, Self
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Path, Query, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictStr, model_validator
 
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.responses import JSONResponse, Response
 
 from opencarbridge.can import Frame
 from opencarbridge.config import debug_enabled
 from opencarbridge.database import make_engine
 from opencarbridge.device_identity import authenticate_device
 from opencarbridge.models import TelemetryReading
-from opencarbridge.storage import store_reading
+from opencarbridge.pagination import decode_cursor, encode_cursor
+from opencarbridge.storage import read_history, store_reading
 from opencarbridge.telemetry import SyntheticAdapter, collect
+from opencarbridge.user_identity import UserIdentity, authenticate_user
 
 
 class Metric(BaseModel):
@@ -47,6 +51,16 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="OpenCarBridge demo", version="0.1.0", lifespan=lifespan)
 app.state.diagnostics_enabled = debug_enabled()
+
+
+@app.middleware("http")
+async def require_https(
+    request: Request,
+    call_next: RequestResponseEndpoint,
+) -> Response:
+    if os.getenv("OCB_ENV", "production") != "development" and request.url.scheme != "https":
+        return JSONResponse(status_code=400, content={"detail": "HTTPS required"})
+    return await call_next(request)
 
 
 @app.get("/health")
@@ -85,6 +99,73 @@ class IngestMetric(BaseModel):
         if (self.quality == "valid") != (self.value is not None):
             raise ValueError("Value must match reading quality")
         return self
+
+
+class HistoryReading(BaseModel):
+    version: int
+    vehicle_id: str
+    metric: str
+    value: float | bool | str | None
+    unit: str | None
+    observed_at: AwareDatetime
+    received_at: AwareDatetime
+    source: str
+    quality: str
+
+
+class HistoryPage(BaseModel):
+    items: list[HistoryReading]
+    next_cursor: str | None
+
+
+@app.get("/v1/user/identity")
+def user_identity(identity: UserIdentity = Depends(authenticate_user)) -> dict[str, str]:
+    return {"user_id": identity.user_id}
+
+
+@app.get("/v1/user/vehicles/{vehicle_id}/telemetry", response_model=HistoryPage)
+def vehicle_history(
+    request: Request,
+    vehicle_id: str = Path(min_length=1, max_length=128),
+    metric: str = Query(min_length=1, max_length=128),
+    limit: int = Query(default=100, ge=1, le=100),
+    cursor: str | None = Query(default=None, max_length=256),
+    identity: UserIdentity = Depends(authenticate_user),
+) -> HistoryPage:
+    if vehicle_id not in identity.vehicle_ids:
+        raise HTTPException(status_code=403, detail="Vehicle not authorized")
+    engine: Engine | None = getattr(request.app.state, "engine", None)
+    if engine is None:
+        raise HTTPException(status_code=503, detail="Storage unavailable")
+    decoded_cursor = decode_cursor(cursor) if cursor is not None else None
+    try:
+        readings = read_history(engine, vehicle_id, metric, limit + 1, decoded_cursor)
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Storage unavailable") from None
+    next_cursor = None
+    if len(readings) > limit:
+        readings = readings[:limit]
+        last_reading = readings[-1]
+        if last_reading.id is None:
+            raise HTTPException(status_code=503, detail="Storage unavailable")
+        next_cursor = encode_cursor(last_reading.observed_at, last_reading.id)
+    return HistoryPage(
+        items=[
+            HistoryReading(
+                version=reading.version,
+                vehicle_id=reading.vehicle_id,
+                metric=reading.metric,
+                value=reading.value,
+                unit=reading.unit,
+                observed_at=reading.observed_at,
+                received_at=reading.received_at,
+                source=reading.source,
+                quality=reading.quality,
+            )
+            for reading in readings
+        ],
+        next_cursor=next_cursor,
+    )
 
 
 @app.post("/v1/device/telemetry")

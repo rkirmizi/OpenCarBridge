@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -50,6 +51,15 @@ def test_api_persistence(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OCB_DEVICE_ID", "integration-api")
     monkeypatch.setenv("OCB_DEVICE_TOKEN_SHA256", hashlib.sha256(b"test").hexdigest())
     monkeypatch.setenv("OCB_DEVICE_VEHICLE_ID", "demo")
+    user_token = "integration-user-test-token"
+    monkeypatch.setenv(
+        "OCB_USER_CREDENTIALS_JSON",
+        json.dumps([{
+            "user_id": "integration-user",
+            "token_sha256": hashlib.sha256(user_token.encode()).hexdigest(),
+            "vehicle_ids": ["demo"],
+        }]),
+    )
     headers = {
         "Authorization": "Bearer test",
         "Idempotency-Key": str(uuid4()),
@@ -66,9 +76,16 @@ def test_api_persistence(monkeypatch: pytest.MonkeyPatch) -> None:
             json=payload,
         )
         replay = client.post("/v1/device/telemetry", headers=headers, json=payload)
+        history = client.get(
+            "/v1/user/vehicles/demo/telemetry?metric=temperature",
+            headers={"Authorization": f"Bearer {user_token}"},
+        )
     assert response.json() == {"status": "stored", "device_id": "integration-api"}
     assert replay.status_code == 409
     assert replay.json() == {"detail": "Duplicate telemetry request"}
+    assert history.status_code == 200
+    assert len(history.json()["items"]) == 1
+    assert history.json()["items"][0]["vehicle_id"] == "demo"
     engine = make_engine(url)
     try:
         with transaction(engine) as session:
