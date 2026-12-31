@@ -13,6 +13,14 @@ Use English for documentation, issues and commit messages. Open an atomic issue 
 
 These gates are planned; CI and branch protection are not yet configured. Record architecture decisions as ADRs. Never commit secrets, VINs or private vehicle captures. Report vulnerabilities privately to the maintainer.
 
+## Pull requests and issue closure
+
+Use a focused PR title and include a validation section with exact commands and
+results. Link the issue by number and list acceptance criteria that remain
+unimplemented. Close an issue only when its independently verifiable acceptance
+criteria are complete; software foundations and a passing unit test do not close
+hardware, bench, vehicle or safety epics.
+
 ## Documentation localization
 
 Use `README.md` for English and `README.<language>.md` for translations (for example `README.tr.md`). Apply the same suffix convention to other Markdown documents. Each translated sibling must link to all existing language versions; every nested document must link to the project home using relative paths. Keep translations synchronized with source changes; never link to nonexistent translations.

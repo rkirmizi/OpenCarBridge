@@ -18,6 +18,24 @@ Mevcut araçlar için açık kaynaklı, modüler, bağlantılı konfor sistemi.
 
 **Durum:** pre-alpha; doğrulanmış araç uyumluluğu yoktur.
 
+> OpenCarBridge araç kontrol sertifikası veya araç modifikasyonu talimatı değildir.
+> İlk sürümler sentetik ve salt okunurdur. Tezgâh ve güvenlik kabul kriterleri
+> bağımsız olarak tamamlanmadan bu projeyi bir araca bağlamayın.
+> Ayrıntılar: [Proje durumu](docs/PROJECT_STATUS.md).
+
+## Buradan başlayın
+
+| Amaç | Kaynak |
+|---|---|
+| Yerel kurulum | [Kurulum kılavuzu](INSTALL.md) |
+| API kullanımı | [Backend kılavuzu](backend/README.md) |
+| Mobil dashboard derleme | [Mobil kılavuzu](mobile/README.md) |
+| Firmware çalıştırma | [Firmware kılavuzu](firmware/README.md) |
+| Şema kataloğu | [Sözleşmeler](contracts/README.md) |
+| Araç kapsamı | [Desteklenen araçlar](docs/vehicles.md) |
+| Hazırlık durumunu takip etme | [Proje durumu](docs/PROJECT_STATUS.md) |
+| Tüm dokümantasyon | [Dokümantasyon dizini](docs/README.md) |
+
 ## İlk referans aracımız: 2015 Mitsubishi Pajero IV
 
 Beyaz 3.2 DI-D — planlanan referans araç, henüz doğrulanmadı.

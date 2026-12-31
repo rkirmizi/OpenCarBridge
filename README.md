@@ -18,6 +18,42 @@ Open-source modular connected comfort for existing vehicles.
 
 **Status:** pre-alpha; no validated vehicle compatibility.
 
+> OpenCarBridge is a software and engineering project, not a vehicle control
+> certification or an instruction to modify a vehicle. The initial releases are
+> synthetic and read-only. Do not connect this project to a vehicle until the
+> bench and safety acceptance gates in the [project status](docs/PROJECT_STATUS.md)
+> are independently completed.
+
+## Start here
+
+| I want to… | Go to |
+|---|---|
+| Install and run locally | [Installation guide](INSTALL.md) |
+| Use the API | [Backend guide](backend/README.md) |
+| Build the dashboard | [Mobile guide](mobile/README.md) |
+| Understand firmware | [Firmware guide](firmware/README.md) |
+| Browse contracts | [Contract catalog](contracts/README.md) |
+| Review vehicle scope | [Supported vehicles](docs/vehicles.md) |
+| Track readiness | [Project status](docs/PROJECT_STATUS.md) |
+| Read all documentation | [Documentation index](docs/README.md) |
+
+## What works today
+
+- Synthetic, database-backed telemetry and alert contracts.
+- Authenticated device ingestion with per-device replay protection.
+- Authenticated user telemetry history with per-vehicle authorization.
+- Immutable vehicle reference profiles and per-capability evidence.
+- Read-only compatibility comparison and hysteretic alert transitions.
+- A display-only Flutter dashboard with explicit freshness and unavailable states.
+- C++17 host-testable firmware core with a receive-only fake CAN reader.
+
+## What remains gated
+
+Real vehicle operation, offline BLE pairing, Android device validation, persistent
+threshold preferences, push notifications, physical CAN capture, power and
+watchdog validation, and vehicle-specific compatibility evidence are not complete.
+The project does not provide an immobilizer bypass or safety-critical controls.
+
 ## Our first reference vehicle: 2015 Mitsubishi Pajero IV
 
 White 3.2 DI-D — planned reference build, not yet verified.
@@ -91,6 +127,10 @@ The MCU handles watchdog, sleep and fail-silent behavior. Python hosts optional 
 | v0.3 Comfort | Individually validated window, mirror and climate modules |
 | v0.4 Connectivity | Authenticated LTE/GNSS, scheduling and signed updates |
 | v0.5 Expansion | Sorento XM adapter, display, camera and accessory modules |
+
+The live [issue and pull request backlog](https://github.com/rkirmizi/OpenCarBridge)
+is the source of truth. The snapshot in [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
+lists only independently verifiable acceptance gates.
 
 ## Technical documentation
 
