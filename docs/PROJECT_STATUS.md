@@ -1,6 +1,6 @@
 # OpenCarBridge — project handoff
 
-Updated: 2026-12-28. Verify current develop, PRs and CI before resuming; this is a snapshot, not live status.
+Updated: 2026-12-31. Verify current develop, PRs and CI before resuming; this is a snapshot, not live status.
 
 ## Implemented through PR #51 (merged)
 - Python 3.12 / FastAPI, SQLModel, PostgreSQL, psycopg and Alembic.
@@ -9,14 +9,13 @@ Updated: 2026-12-28. Verify current develop, PRs and CI before resuming; this is
 - Docker development and isolated PostgreSQL integration, root and component INSTALL/Makefiles, environment example, opt-in development diagnostics.
 - C++17 portable firmware core and fake reader tests. No physical vehicle validation yet.
 
-## PR #52 (pending verification and merge)
-Shared SQLAlchemy engine per API process via FastAPI lifespan, separate sessions/transactions, disposal at shutdown. Initial quality failure was a stale string argument in a storage test; correction submitted on the same branch. Recheck all required CI before merging.
+## PR #52 (merged)
+Shared SQLAlchemy engine per API process via FastAPI lifespan, separate sessions/transactions, and disposal at shutdown. Merged to develop on 2026-12-28.
 
 ## Resume here
-1. Verify #52 merged and both quality and firmware-host checks passed; fix failures without weakening gates.
-2. Review stale database configuration documentation and add reproducible local PostgreSQL setup/migration workflow if needed.
-3. Continue #19: replay protection, authenticated user/vehicle authorization, bounded telemetry history, TLS transport design and tests. Do not close until acceptance criteria are met.
-4. Continue mobile offline BLE (#30, #20), vehicle profiles (#26), telemetry (#18), and isolated hardware bench (#8, #21, #3, #4). Physical measurements and hardware selection remain pending.
+1. Keep database configuration and migration instructions aligned; isolated PostgreSQL Compose is for integration tests only, and the API needs a user-supplied `OCB_DATABASE_URL`.
+2. Continue #19: authenticated user/vehicle authorization, bounded telemetry history, and TLS transport design/tests. The current unmerged feature branch adds per-device telemetry idempotency keys; do not close the issue until all acceptance criteria are met.
+3. Continue mobile offline BLE (#30, #20), vehicle profiles (#26), telemetry (#18), and isolated hardware bench (#8, #21, #3, #4). Physical measurements and hardware selection remain pending.
 
 ## Working agreements
 - Feature branches from develop; PRs to develop use squash and required CI (Ruff, strict mypy, 100% branch coverage, PostgreSQL integration, firmware host tests). Main uses merge commits.
