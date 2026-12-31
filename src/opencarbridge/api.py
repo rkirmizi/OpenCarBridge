@@ -4,8 +4,9 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Literal, Self
+from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictStr, model_validator
 
 from sqlalchemy import Engine
@@ -90,6 +91,7 @@ class IngestMetric(BaseModel):
 def ingest(
     reading: IngestMetric,
     request: Request,
+    idempotency_key: UUID = Header(alias="Idempotency-Key"),
     device_id: str = Depends(authenticate_device),
 ) -> dict[str, str]:
     vehicle_id = os.getenv("OCB_DEVICE_VEHICLE_ID")
@@ -100,12 +102,15 @@ def ingest(
         raise HTTPException(status_code=503, detail="Storage unavailable")
     record = TelemetryReading(
         device_id=device_id, vehicle_id=reading.vehicle_id, metric=reading.metric,
-        version=reading.version, value=reading.value, unit=reading.unit,
+        idempotency_key=idempotency_key, version=reading.version,
+        value=reading.value, unit=reading.unit,
         observed_at=reading.observed_at, received_at=datetime.now(timezone.utc),
         source=reading.source, quality=reading.quality,
     )
     try:
-        store_reading(engine, record)
+        stored = store_reading(engine, record)
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Storage unavailable") from None
+    if not stored:
+        raise HTTPException(status_code=409, detail="Duplicate telemetry request")
     return {"status": "stored", "device_id": device_id}

@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timezone
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import text
@@ -18,6 +19,7 @@ def test_postgres_round_trip() -> None:
         with transaction(engine) as session:
             reading = TelemetryReading(
                 device_id="bench", vehicle_id="demo", metric="temperature",
+                idempotency_key=uuid4(),
                 value=None, unit=None, observed_at=now, received_at=now,
                 source="synthetic", quality="unavailable",
             )
@@ -48,17 +50,25 @@ def test_api_persistence(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OCB_DEVICE_ID", "integration-api")
     monkeypatch.setenv("OCB_DEVICE_TOKEN_SHA256", hashlib.sha256(b"test").hexdigest())
     monkeypatch.setenv("OCB_DEVICE_VEHICLE_ID", "demo")
+    headers = {
+        "Authorization": "Bearer test",
+        "Idempotency-Key": str(uuid4()),
+    }
+    payload = {
+        "version": 1, "vehicle_id": "demo", "metric": "temperature",
+        "value": None, "unit": None, "observed_at": "2026-01-01T00:00:00Z",
+        "source": "synthetic", "quality": "unavailable",
+    }
     with TestClient(app) as client:
         response = client.post(
             "/v1/device/telemetry",
-            headers={"Authorization": "Bearer test"},
-            json={
-                "version": 1, "vehicle_id": "demo", "metric": "temperature",
-                "value": None, "unit": None, "observed_at": "2026-01-01T00:00:00Z",
-                "source": "synthetic", "quality": "unavailable",
-            },
+            headers=headers,
+            json=payload,
         )
+        replay = client.post("/v1/device/telemetry", headers=headers, json=payload)
     assert response.json() == {"status": "stored", "device_id": "integration-api"}
+    assert replay.status_code == 409
+    assert replay.json() == {"detail": "Duplicate telemetry request"}
     engine = make_engine(url)
     try:
         with transaction(engine) as session:
