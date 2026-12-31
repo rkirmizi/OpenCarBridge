@@ -4,14 +4,20 @@
 
 Proposed Python/FastAPI service for authenticated users and devices, telemetry, alerts and command lifecycle. No direct remote CAN access. Commands require authorization, expiry, replay protection and local safety checks.
 
-## Local synthetic API
+## Local API
 
-Run `docker compose up --build api`, then open http://localhost:8000/docs. Endpoints: `/health` and `/v1/demo/telemetry`. This is a local demo only; no authentication, device ingestion, real telemetry or remote commands. The demo response uses the version 1 telemetry envelope with synthetic source, observation timestamp and quality. Full schema validation and production ingestion remain pending. Stop with `docker compose down`.
+Run `docker compose up --build api`, then open http://localhost:8000/docs. The local Compose service is development-only HTTP, bound to host loopback. It provides synthetic demo telemetry, authenticated device ingestion, user identity, and authorized telemetry history. It never exposes raw CAN or live vehicle control. Stop with `docker compose down`.
 
-## Device identity prototype
+## Device and user identities
 
-`GET /v1/device/identity` requires a Bearer token. Configure `OCB_DEVICE_ID` and `OCB_DEVICE_TOKEN_SHA256` in the API process environment. Use a randomly generated high-entropy token; never commit credentials. Missing configuration fails closed. This is a single-device loopback prototype, not production authentication. TLS, provisioning, rotation, revocation, replay protection and per-vehicle authorization remain required before remote deployment.
+`GET /v1/device/identity` and `POST /v1/device/telemetry` require the configured device Bearer token. Device credentials and the vehicle assignment use `OCB_DEVICE_ID`, `OCB_DEVICE_TOKEN_SHA256`, and `OCB_DEVICE_VEHICLE_ID`.
 
-## Vehicle registry POC
+`GET /v1/user/identity` and `GET /v1/user/vehicles/{vehicle_id}/telemetry` require a user Bearer token. Configure `OCB_USER_CREDENTIALS_JSON` as a JSON array of `{user_id, token_sha256, vehicle_ids}` records. Only the listed vehicles are authorized. Store only SHA-256 hashes of randomly generated high-entropy tokens; missing or invalid configuration fails closed.
 
-The in-memory registry separates vehicle instances from device identities and rejects duplicate registrations, unknown vehicle bindings and device reassignment. It is a domain component only, not exposed through an API yet. PostgreSQL persistence, ownership authorization and authenticated provisioning remain pending. Advanced fingerprint matching is deferred under #26.
+History reads are metric-filtered and capped at 100 records per page. Keyset cursors avoid unbounded result sets. Ingestion requires a UUID `Idempotency-Key`; duplicate keys are rejected per device.
+
+## TLS and operational limits
+
+The local Compose API uses HTTP only on loopback. The supported production launcher, `python -m opencarbridge.server`, requires both `OCB_TLS_CERTFILE` and `OCB_TLS_KEYFILE`; forwarded-protocol headers are not trusted. Do not expose the development service remotely. User provisioning, token rotation/revocation, and production identity management still require a dedicated operational design.
+
+The in-memory vehicle registry remains a domain POC. Advanced fingerprint matching is deferred under #26.
