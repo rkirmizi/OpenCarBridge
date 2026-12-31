@@ -18,7 +18,7 @@ Fail-closed user authentication, per-vehicle authorization, HTTPS enforcement, k
 - Issue #19 has the synthetic-only API foundation; production user provisioning and token lifecycle remain operational follow-ups.
 - Software-only work adds immutable versioned vehicle profile/evidence storage, authenticated read-only profile comparison and capability catalog, threshold transition logic, and a synthetic Flutter dashboard.
 - Profile ingestion/approval, persisted threshold preferences, push notifications, authenticated offline BLE pairing/revocation, and real telemetry transports remain unimplemented.
-- Flutter widget tests and an iOS no-codesign build pass locally on Flutter 3.50.1. Android build is blocked by missing SDK command-line tools; physical bench capture, power measurements, watchdog validation, and vehicle compatibility require isolated hardware. Do not close #3, #4, #8, #21, #20 or #30 until their full acceptance criteria are independently verified.
+- Flutter widget tests and an iOS no-codesign build pass locally on Flutter 3.50.1. Android build is blocked by the unaccepted NDK license; no SDK terms are accepted automatically. Physical bench capture, power measurements, watchdog validation, and vehicle compatibility require isolated hardware. Do not close #3, #4, #8, #21, #20 or #30 until their full acceptance criteria are independently verified.
 
 ## Working agreements
 - Feature branches from develop; PRs to develop use squash and required CI (Ruff, strict mypy, 100% branch coverage, PostgreSQL integration, firmware host tests). Main uses merge commits.
