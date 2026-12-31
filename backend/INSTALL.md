@@ -16,6 +16,7 @@ From the repository root run `cp -n .env.example .env` (or `make setup`) and edi
 | OCB_DEVICE_TOKEN_SHA256 | SHA-256 hex digest of a privately generated device token; blank disables authentication |
 | OCB_DEVICE_VEHICLE_ID | Authorized vehicle; blank denies ingestion |
 | OCB_USER_CREDENTIALS_JSON | JSON list of user IDs, SHA-256 token hashes, and authorized vehicle IDs |
+| OCB_ADMIN_CREDENTIALS_JSON | JSON list of admin IDs and SHA-256 token hashes for profile review |
 | OCB_DATABASE_URL | PostgreSQL URL used by the API and manual Alembic migrations |
 | OCB_TEST_DATABASE_URL | Set by isolated integration Compose only; never use production data |
 | OCB_TLS_CERTFILE | Production TLS certificate path inside the container |

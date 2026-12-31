@@ -116,3 +116,54 @@ class CapabilityEvidence(SQLModel, table=True):
     validated_at: datetime | None = Field(
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
+
+
+class ThresholdPolicyRecord(SQLModel, table=True):
+    __tablename__ = "threshold_policy"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id", "vehicle_id", "metric", "code",
+            name="uq_threshold_policy_owner_vehicle_metric_code",
+        ),
+    )
+
+    id: int | None = Field(
+        default=None,
+        sa_column=Column(BigInteger, Identity(always=True), primary_key=True),
+    )
+    user_id: str
+    vehicle_id: str
+    metric: str
+    code: str
+    lower: float | None = None
+    upper: float | None = None
+    hysteresis: float = Field(default=0.0)
+    active: bool = Field(default=False)
+    updated_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+
+
+class ProfileSubmission(SQLModel, table=True):
+    __tablename__ = "profile_submission"
+
+    id: int | None = Field(
+        default=None,
+        sa_column=Column(BigInteger, Identity(always=True), primary_key=True),
+    )
+    variant_id: str
+    revision: int
+    attributes: dict[str, str] = Field(sa_column=Column(JSONB, nullable=False))
+    required_capabilities: list[str] = Field(
+        sa_column=Column(JSONB, nullable=False)
+    )
+    provenance: dict[str, str] = Field(sa_column=Column(JSONB, nullable=False))
+    status: str = Field(default="submitted")
+    submitted_by: str
+    submitted_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=True)
+    )

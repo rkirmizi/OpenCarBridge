@@ -8,9 +8,12 @@ Updated: 2026-12-31. Verify current develop, open PRs and CI before resuming; th
 |---|---|
 | Backend identity, replay protection and synthetic telemetry | Software foundation implemented |
 | Vehicle profiles, compatibility comparison and evidence | Software foundation implemented |
-| Synthetic threshold and Flutter dashboard | Software foundation implemented |
-| Offline BLE, revocation and local policy | Not implemented |
-| Android device build validation | Blocked by unaccepted NDK license |
+| Persisted threshold policies and hysteretic evaluation | Software foundation implemented |
+| Profile submission and review workflow | Software foundation implemented |
+| Synthetic Flutter dashboard and local transport policy | Software foundation implemented |
+| Real push notification delivery | Not implemented |
+| Offline BLE pairing, revocation and device transport | Not implemented |
+| Android APK build validation | Blocked by unaccepted NDK license |
 | Physical CAN, MCU power, watchdog and vehicle validation | Not started or not documented |
 | Public-road vehicle actuation | Not eligible |
 
@@ -30,17 +33,18 @@ Fail-closed user authentication, per-vehicle authorization, HTTPS enforcement, k
 PostgreSQL reference variants and immutable revisions, vehicle instances, capability evidence, authenticated compatibility comparison and a capability catalog. A hysteretic threshold evaluator and synthetic-only Flutter dashboard foundation were also added. PR #55 was merged on 2026-12-31.
 
 ## Current gaps
-- Profile ingestion/approval, persisted threshold preferences, push notifications, authenticated offline BLE pairing/revocation, and real telemetry transports remain unimplemented.
+- Persisted threshold preferences and profile review/submission state are implemented as authenticated software foundations. Real push notification delivery remains provider-dependent.
+- Authenticated offline BLE pairing/revocation and real local telemetry transport remain unimplemented.
 - Flutter widget tests and an iOS no-codesign build pass locally on Flutter 3.50.1. Android build is blocked by the unaccepted NDK license; no SDK terms are accepted automatically. Physical bench capture, power measurements, watchdog validation, and vehicle compatibility require isolated hardware. Do not close #3, #4, #8, #21, #20 or #30 until their full acceptance criteria are independently verified.
 
 ## Remaining issue mapping
 
 | Issue | Remaining scope |
 |---|---|
-| [#18](https://github.com/rkirmizi/OpenCarBridge/issues/18) | Persisted thresholds, push notifications and real per-variant telemetry |
-| [#20](https://github.com/rkirmizi/OpenCarBridge/issues/20) | Android validation, device/simulator accessibility and transport integration |
-| [#26](https://github.com/rkirmizi/OpenCarBridge/issues/26) | Production profile ingestion/approval and independently validated evidence |
-| [#30](https://github.com/rkirmizi/OpenCarBridge/issues/30) | Authenticated BLE, revocation, local policy and offline operation |
+| [#18](https://github.com/rkirmizi/OpenCarBridge/issues/18) | Real push delivery, provider configuration and real per-variant telemetry |
+| [#20](https://github.com/rkirmizi/OpenCarBridge/issues/20) | Android license acceptance, device/simulator build and transport integration |
+| [#26](https://github.com/rkirmizi/OpenCarBridge/issues/26) | Profile publication from approved submissions and independently validated evidence |
+| [#30](https://github.com/rkirmizi/OpenCarBridge/issues/30) | Authenticated BLE transport, revocation, pairing UI and offline device validation |
 | [#3](https://github.com/rkirmizi/OpenCarBridge/issues/3), [#8](https://github.com/rkirmizi/OpenCarBridge/issues/8), [#21](https://github.com/rkirmizi/OpenCarBridge/issues/21) | Bench hardware, power, watchdog, fault and passive capture validation |
 | [#4](https://github.com/rkirmizi/OpenCarBridge/issues/4) | Validated Pajero adapter, local UI and vehicle-specific read-only telemetry |
 

@@ -290,3 +290,271 @@ def test_history_storage_failures(monkeypatch: pytest.MonkeyPatch) -> None:
     ]
     invalid_row = client.get(f"{path}&limit=1", headers=headers)
     assert invalid_row.status_code == 503
+
+
+def test_threshold_policy_routes(monkeypatch: pytest.MonkeyPatch) -> None:
+    headers = _configure_user(monkeypatch)
+    monkeypatch.setattr(app.state, "engine", None, raising=False)
+    path = "/v1/user/vehicles/demo/thresholds/temperature"
+    assert client.put(
+        path,
+        headers=headers,
+        json={"code": "high_temperature", "upper": 100, "hysteresis": 5},
+    ).status_code == 503
+
+    engine = MagicMock()
+    monkeypatch.setattr(app.state, "engine", engine, raising=False)
+    row = MagicMock(
+        metric="temperature",
+        code="high_temperature",
+        lower=None,
+        upper=100.0,
+        hysteresis=5.0,
+        active=False,
+        updated_at=datetime(2026, 12, 31, tzinfo=timezone.utc),
+    )
+    monkeypatch.setattr("opencarbridge.api.put_threshold", lambda *args: row)
+    response = client.put(
+        path,
+        headers=headers,
+        json={"code": "high_temperature", "upper": 100, "hysteresis": 5},
+    )
+    assert response.status_code == 200
+    assert response.json()["code"] == "high_temperature"
+
+    monkeypatch.setattr(
+        "opencarbridge.api.evaluate_threshold_record",
+        lambda *args: (True, True, object()),
+    )
+    evaluation = client.post(
+        f"{path}/high_temperature/evaluate",
+        headers=headers,
+        json={"value": 101},
+    )
+    assert evaluation.status_code == 200
+    assert evaluation.json()["active"] is True
+    assert evaluation.json()["transitioned"] is True
+
+    unauthorized_headers = _configure_user(monkeypatch)
+    assert client.get(
+        "/v1/user/vehicles/other/thresholds", headers=unauthorized_headers
+    ).status_code == 403
+
+    monkeypatch.setattr("opencarbridge.api.list_thresholds", lambda *args: ())
+    assert client.get(
+        "/v1/user/vehicles/demo/thresholds", headers=headers
+    ).status_code == 200
+
+    monkeypatch.setattr(
+        "opencarbridge.api.list_thresholds",
+        MagicMock(side_effect=SQLAlchemyError("private")),
+    )
+    assert client.get(
+        "/v1/user/vehicles/demo/thresholds", headers=headers
+    ).status_code == 503
+
+    monkeypatch.setattr(
+        "opencarbridge.api.put_threshold",
+        MagicMock(side_effect=SQLAlchemyError("private")),
+    )
+    assert client.put(
+        path,
+        headers=headers,
+        json={"code": "high_temperature", "upper": 100, "hysteresis": 5},
+    ).status_code == 503
+
+    assert client.put(
+        path,
+        headers=headers,
+        json={"code": "invalid", "hysteresis": -1},
+    ).status_code == 422
+
+    monkeypatch.setattr(
+        "opencarbridge.api.evaluate_threshold_record",
+        MagicMock(side_effect=SQLAlchemyError("private")),
+    )
+    assert client.post(
+        f"{path}/high_temperature/evaluate",
+        headers=headers,
+        json={"value": 101},
+    ).status_code == 503
+
+    monkeypatch.setattr(
+        "opencarbridge.api.evaluate_threshold_record",
+        lambda *args: (False, False, None),
+    )
+    monkeypatch.setattr("opencarbridge.api.list_thresholds", lambda *args: ())
+    assert client.post(
+        f"{path}/high_temperature/evaluate",
+        headers=headers,
+        json={"value": 101},
+    ).status_code == 404
+
+    monkeypatch.setattr(app.state, "engine", None, raising=False)
+    assert client.get(
+        "/v1/user/vehicles/demo/thresholds", headers=headers
+    ).status_code == 503
+    assert client.put(
+        path,
+        headers=headers,
+        json={"code": "high_temperature", "upper": 100, "hysteresis": 5},
+    ).status_code == 503
+    assert client.post(
+        f"{path}/high_temperature/evaluate",
+        headers=headers,
+        json={"value": 101},
+    ).status_code == 503
+
+    assert client.put(
+        "/v1/user/vehicles/other/thresholds/temperature",
+        headers=headers,
+        json={"code": "high_temperature", "upper": 100, "hysteresis": 5},
+    ).status_code == 403
+    assert client.post(
+        "/v1/user/vehicles/other/thresholds/temperature/high_temperature/evaluate",
+        headers=headers,
+        json={"value": 101},
+    ).status_code == 403
+
+    engine = MagicMock()
+    monkeypatch.setattr(app.state, "engine", engine, raising=False)
+    monkeypatch.setattr(
+        "opencarbridge.api.evaluate_threshold_record",
+        MagicMock(side_effect=ValueError("invalid threshold")),
+    )
+    assert client.post(
+        f"{path}/high_temperature/evaluate",
+        headers=headers,
+        json={"value": 101},
+    ).status_code == 422
+
+    matching_row = MagicMock(metric="temperature", code="high_temperature")
+    monkeypatch.setattr(
+        "opencarbridge.api.evaluate_threshold_record",
+        lambda *args: (False, False, None),
+    )
+    monkeypatch.setattr(
+        "opencarbridge.api.list_thresholds",
+        lambda *args: (matching_row,),
+    )
+    assert client.post(
+        f"{path}/high_temperature/evaluate",
+        headers=headers,
+        json={"value": 101},
+    ).status_code == 200
+
+
+def test_admin_profile_submission_routes(monkeypatch: pytest.MonkeyPatch) -> None:
+    token = "profile-admin"
+    monkeypatch.setenv(
+        "OCB_ADMIN_CREDENTIALS_JSON",
+        json.dumps([{
+            "admin_id": "maintainer",
+            "token_sha256": hashlib.sha256(token.encode()).hexdigest(),
+        }]),
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    payload = {
+        "variant_id": "pajero",
+        "revision": 2,
+        "attributes": {"ecu": "A"},
+        "required_capabilities": ["telemetry"],
+        "provenance": {"source": "isolated bench"},
+    }
+    assert client.post(
+        "/v1/admin/profile-submissions", json=payload
+    ).status_code == 401
+
+    monkeypatch.setattr(app.state, "engine", None, raising=False)
+    assert client.post(
+        "/v1/admin/profile-submissions", headers=headers, json=payload
+    ).status_code == 503
+
+    engine = MagicMock()
+    monkeypatch.setattr(app.state, "engine", engine, raising=False)
+    row = MagicMock(
+        id=7,
+        variant_id="pajero",
+        revision=2,
+        status="submitted",
+        submitted_by="maintainer",
+        submitted_at=datetime(2026, 12, 31, tzinfo=timezone.utc),
+    )
+    monkeypatch.setattr("opencarbridge.api.submit_profile", lambda *args: row)
+    submitted = client.post(
+        "/v1/admin/profile-submissions", headers=headers, json=payload
+    )
+    assert submitted.status_code == 200
+    assert submitted.json()["id"] == 7
+
+    monkeypatch.setattr(
+        "opencarbridge.api.review_profile",
+        lambda *args: MagicMock(
+            id=7,
+            variant_id="pajero",
+            revision=2,
+            status="approved",
+            submitted_by="maintainer",
+            submitted_at=datetime(2026, 12, 31, tzinfo=timezone.utc),
+        ),
+    )
+    review = client.post(
+        "/v1/admin/profile-submissions/7/review",
+        headers=headers,
+        json={"status": "approved"},
+    )
+    assert review.status_code == 200
+    assert review.json()["status"] == "approved"
+
+    monkeypatch.setattr(
+        "opencarbridge.api.submit_profile",
+        MagicMock(side_effect=ValueError("Profile submission already exists")),
+    )
+    assert client.post(
+        "/v1/admin/profile-submissions", headers=headers, json=payload
+    ).status_code == 409
+
+    monkeypatch.setattr(
+        "opencarbridge.api.submit_profile",
+        MagicMock(side_effect=SQLAlchemyError("private")),
+    )
+    assert client.post(
+        "/v1/admin/profile-submissions", headers=headers, json=payload
+    ).status_code == 503
+
+    monkeypatch.setattr(
+        "opencarbridge.api.review_profile",
+        MagicMock(side_effect=ValueError("already reviewed")),
+    )
+    assert client.post(
+        "/v1/admin/profile-submissions/7/review",
+        headers=headers,
+        json={"status": "approved"},
+    ).status_code == 409
+
+    monkeypatch.setattr(
+        "opencarbridge.api.review_profile",
+        lambda *args: None,
+    )
+    assert client.post(
+        "/v1/admin/profile-submissions/7/review",
+        headers=headers,
+        json={"status": "approved"},
+    ).status_code == 404
+
+    monkeypatch.setattr(
+        "opencarbridge.api.review_profile",
+        MagicMock(side_effect=SQLAlchemyError("private")),
+    )
+    assert client.post(
+        "/v1/admin/profile-submissions/7/review",
+        headers=headers,
+        json={"status": "approved"},
+    ).status_code == 503
+
+    monkeypatch.setattr(app.state, "engine", None, raising=False)
+    assert client.post(
+        "/v1/admin/profile-submissions/7/review",
+        headers=headers,
+        json={"status": "approved"},
+    ).status_code == 503
