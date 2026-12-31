@@ -52,7 +52,7 @@ flowchart LR
 
 - `vehicle/`: düşük güçlü MCU yazılımı, donanım arayüzleri, araç adaptörleri ve isteğe bağlı ağ geçidi.
 - `backend/`: Python API, cihaz kimliği, telemetri, uyarılar ve komut yaşam döngüsü.
-- `mobile/`: iOS ve Android ortak mobil uygulaması; framework seçimi bekliyor.
+- `mobile/`: sentetik ve salt okunur gösterge paneli taslağı içeren ortak Flutter iOS/Android uygulaması.
 - `contracts/`: bileşenler arasında paylaşılan sürümlü telemetri ve komut şemaları.
 - `infra/`: tekrarlanabilir geliştirme ve dağıtım altyapısı.
 

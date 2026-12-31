@@ -5,9 +5,17 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from opencarbridge.database import make_engine, transaction
-from opencarbridge.models import TelemetryReading
+from opencarbridge.models import (
+    CapabilityEvidence,
+    ReferenceProfileRevision,
+    ReferenceVariant,
+    TelemetryReading,
+    VehicleInstance,
+)
+from opencarbridge.profiles import compare_vehicle_profile
 
 
 def test_postgres_round_trip() -> None:
@@ -96,5 +104,72 @@ def test_api_persistence(monkeypatch: pytest.MonkeyPatch) -> None:
             session.execute(text(
                 "DELETE FROM telemetry_reading WHERE device_id = 'integration-api'"
             ))
+    finally:
+        engine.dispose()
+
+
+def test_reference_profile_comparison_and_immutable_history() -> None:
+    url = os.getenv("OCB_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("Requires isolated PostgreSQL integration service")
+    engine = make_engine(url)
+    variant_id = f"test-{uuid4().hex}"
+    vehicle_id = f"test-{uuid4().hex}"
+    now = datetime.now(timezone.utc)
+    try:
+        with transaction(engine) as session:
+            session.add(ReferenceVariant(
+                variant_id=variant_id,
+                make="Test",
+                model="Bench",
+                year_start=2026,
+                year_end=2026,
+            ))
+            session.flush()
+            session.add(VehicleInstance(vehicle_id=vehicle_id, variant_id=variant_id))
+            session.flush()
+            profile = ReferenceProfileRevision(
+                variant_id=variant_id,
+                revision=1,
+                version=1,
+                attributes={"ecu": "A", "firmware": "1"},
+                required_capabilities=["coolant_temperature", "fuel_level"],
+                provenance={"source": "isolated test"},
+                created_at=now,
+            )
+            session.add(profile)
+            session.flush()
+            assert profile.id is not None
+            session.add(CapabilityEvidence(
+                profile_revision_id=profile.id,
+                capability="coolant_temperature",
+                status="validated",
+                evidence={"test": "isolated bench"},
+                validated_at=now,
+            ))
+
+        report = compare_vehicle_profile(engine, vehicle_id, {"ecu": "A"})
+        assert report.comparison.status == "partial"
+        assert report.comparison.missing == ("firmware",)
+        assert report.revision == 1
+        assert report.missing_evidence == ("fuel_level",)
+        assert len(report.evidence) == 1
+
+        with pytest.raises(
+            SQLAlchemyError, match="reference profile history is immutable"
+        ):
+            with transaction(engine) as session:
+                session.execute(text(
+                    "UPDATE reference_profile_revision SET revision = 2 "
+                    "WHERE variant_id = :variant_id"
+                ), {"variant_id": variant_id})
+        with pytest.raises(
+            SQLAlchemyError, match="reference profile history is immutable"
+        ):
+            with transaction(engine) as session:
+                session.execute(text(
+                    "DELETE FROM capability_evidence WHERE profile_revision_id = "
+                    "(SELECT id FROM reference_profile_revision WHERE variant_id = :variant_id)"
+                ), {"variant_id": variant_id})
     finally:
         engine.dispose()

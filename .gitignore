@@ -228,3 +228,14 @@ __marimo__/
 
 # Local TLS certificates and private keys
 /tls/
+
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+mobile/android/local.properties
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/flutter_export_environment.sh
+
+!/mobile/lib/
+!/mobile/lib/**

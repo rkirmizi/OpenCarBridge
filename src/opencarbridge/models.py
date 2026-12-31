@@ -2,7 +2,17 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import BigInteger, Column, DateTime, Identity, UniqueConstraint, Uuid
+from sqlalchemy import (
+    BigInteger,
+    Column,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Integer,
+    String,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 
@@ -29,3 +39,80 @@ class TelemetryReading(SQLModel, table=True):
     received_at: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))
     source: str
     quality: str
+
+
+class ReferenceVariant(SQLModel, table=True):
+    __tablename__ = "reference_variant"
+
+    variant_id: str = Field(primary_key=True, min_length=1)
+    make: str
+    model: str
+    year_start: int
+    year_end: int
+
+
+class VehicleInstance(SQLModel, table=True):
+    __tablename__ = "vehicle_instance"
+
+    vehicle_id: str = Field(primary_key=True, min_length=1)
+    variant_id: str = Field(
+        sa_column=Column(
+            String, ForeignKey("reference_variant.variant_id"), nullable=False
+        )
+    )
+
+
+class ReferenceProfileRevision(SQLModel, table=True):
+    __tablename__ = "reference_profile_revision"
+    __table_args__ = (
+        UniqueConstraint("variant_id", "revision", name="uq_profile_variant_revision"),
+    )
+
+    id: int | None = Field(
+        default=None,
+        sa_column=Column(BigInteger, Identity(always=True), primary_key=True),
+    )
+    variant_id: str = Field(
+        sa_column=Column(
+            String, ForeignKey("reference_variant.variant_id"), nullable=False
+        )
+    )
+    revision: int = Field(sa_column=Column(Integer, nullable=False))
+    version: int = Field(default=1, sa_column=Column(Integer, nullable=False))
+    attributes: dict[str, str] = Field(sa_column=Column(JSONB, nullable=False))
+    required_capabilities: list[str] = Field(
+        sa_column=Column(JSONB, nullable=False)
+    )
+    provenance: dict[str, str] = Field(sa_column=Column(JSONB, nullable=False))
+    created_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+
+
+class CapabilityEvidence(SQLModel, table=True):
+    __tablename__ = "capability_evidence"
+    __table_args__ = (
+        UniqueConstraint(
+            "profile_revision_id", "capability", name="uq_profile_capability_evidence"
+        ),
+    )
+
+    id: int | None = Field(
+        default=None,
+        sa_column=Column(BigInteger, Identity(always=True), primary_key=True),
+    )
+    profile_revision_id: int = Field(
+        sa_column=Column(
+            BigInteger,
+            ForeignKey("reference_profile_revision.id"),
+            nullable=False,
+        )
+    )
+    capability: str
+    status: str
+    unit: str | None = None
+    freshness_seconds: int | None = None
+    evidence: dict[str, str] = Field(sa_column=Column(JSONB, nullable=False))
+    validated_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )

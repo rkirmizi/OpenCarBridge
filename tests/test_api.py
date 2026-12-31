@@ -9,8 +9,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import SQLAlchemyError
 
 from opencarbridge.api import app
-from opencarbridge.models import TelemetryReading
+from opencarbridge.compatibility import Comparison
+from opencarbridge.models import CapabilityEvidence, TelemetryReading
 from opencarbridge.pagination import decode_cursor
+from opencarbridge.profiles import ProfileReport
 
 client = TestClient(app)
 
@@ -98,6 +100,152 @@ def test_user_identity_and_vehicle_authorization(
         "/v1/user/vehicles/demo/telemetry?metric=temperature&limit=101",
         headers=headers,
     ).status_code == 422
+
+
+def test_vehicle_compatibility_authorization_and_storage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headers = _configure_user(monkeypatch)
+    path = "/v1/user/vehicles/demo/compatibility"
+    payload = {"attributes": {"ecu": "A"}}
+    assert client.post(path, json=payload).status_code == 401
+    assert client.post(
+        "/v1/user/vehicles/other/compatibility", headers=headers, json=payload
+    ).status_code == 403
+    assert client.post(path, headers=headers, json={"attributes": {}}).status_code == 422
+    assert client.post(
+        path, headers=headers, json={"attributes": {"ecu": "A"}, "extra": True}
+    ).status_code == 422
+    for attributes in (
+        {" ": "A"},
+        {"x" * 129: "A"},
+        {"ecu": "x" * 257},
+    ):
+        assert client.post(
+            path, headers=headers, json={"attributes": attributes}
+        ).status_code == 422
+
+    monkeypatch.setattr(app.state, "engine", None, raising=False)
+    unavailable = client.post(path, headers=headers, json=payload)
+    assert unavailable.status_code == 503
+    assert unavailable.json() == {"detail": "Storage unavailable"}
+
+    monkeypatch.setattr(app.state, "engine", MagicMock(), raising=False)
+    monkeypatch.setattr(
+        "opencarbridge.api.compare_vehicle_profile",
+        MagicMock(side_effect=SQLAlchemyError("private")),
+    )
+    failed = client.post(path, headers=headers, json=payload)
+    assert failed.status_code == 503
+    assert failed.json() == {"detail": "Storage unavailable"}
+
+
+def test_vehicle_compatibility_response(monkeypatch: pytest.MonkeyPatch) -> None:
+    headers = _configure_user(monkeypatch)
+    monkeypatch.setattr(app.state, "engine", MagicMock(), raising=False)
+    observed_at = datetime(2026, 12, 31, tzinfo=timezone.utc)
+    capability = CapabilityEvidence(
+        id=1,
+        profile_revision_id=1,
+        capability="coolant_temperature",
+        status="validated",
+        evidence={"test": "isolated bench"},
+        validated_at=observed_at,
+    )
+    monkeypatch.setattr(
+        "opencarbridge.api.compare_vehicle_profile",
+        lambda *args: ProfileReport(
+            comparison=Comparison("partial", ("firmware",), (), ("ecu_extra",)),
+            revision=3,
+            provenance={"source": "bench"},
+            missing_evidence=(),
+            evidence=(capability,),
+        ),
+    )
+
+    response = client.post(
+        "/v1/user/vehicles/demo/compatibility",
+        headers=headers,
+        json={"attributes": {"ecu": "A"}},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "partial",
+        "revision": 3,
+        "missing": ["firmware"],
+        "different": [],
+        "extra": ["ecu_extra"],
+        "provenance": {"source": "bench"},
+        "missing_evidence": [],
+        "evidence": [{
+            "capability": "coolant_temperature",
+            "status": "validated",
+            "unit": None,
+            "freshness_seconds": None,
+            "evidence": {"test": "isolated bench"},
+            "validated_at": "2026-12-31T00:00:00Z",
+        }],
+    }
+
+
+def test_vehicle_capability_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
+    headers = _configure_user(monkeypatch)
+    path = "/v1/user/vehicles/demo/capabilities"
+    assert client.get(path, headers=headers).status_code == 503
+    assert client.get(
+        "/v1/user/vehicles/other/capabilities", headers=headers
+    ).status_code == 403
+
+    monkeypatch.setattr(app.state, "engine", MagicMock(), raising=False)
+    compare_profile = MagicMock(side_effect=SQLAlchemyError("private"))
+    monkeypatch.setattr("opencarbridge.api.compare_vehicle_profile", compare_profile)
+    failed = client.get(path, headers=headers)
+    assert failed.status_code == 503
+    assert failed.json() == {"detail": "Storage unavailable"}
+
+    capability = CapabilityEvidence(
+        id=1,
+        profile_revision_id=1,
+        capability="coolant_temperature",
+        status="unvalidated",
+        unit="C",
+        freshness_seconds=60,
+        evidence={"reason": "bench validation pending"},
+    )
+    compare_profile.side_effect = None
+    compare_profile.return_value = ProfileReport(
+        comparison=Comparison("unknown", (), (), ()),
+        revision=2,
+        provenance={"source": "bench"},
+        missing_evidence=("coolant_temperature",),
+        evidence=(capability,),
+    )
+    response = client.get(path, headers=headers)
+    assert response.status_code == 200
+    assert response.json() == {
+        "revision": 2,
+        "provenance": {"source": "bench"},
+        "items": [{
+            "capability": "coolant_temperature",
+            "status": "unvalidated",
+            "unit": "C",
+            "freshness_seconds": 60,
+            "evidence": {"reason": "bench validation pending"},
+            "validated_at": None,
+        }],
+    }
+
+    compare_profile.return_value = ProfileReport(
+        comparison=Comparison("unknown", (), (), ()),
+        revision=None,
+        provenance={},
+        missing_evidence=(),
+        evidence=(),
+    )
+    unknown = client.get(path, headers=headers)
+    assert unknown.status_code == 200
+    assert unknown.json() == {"revision": None, "provenance": {}, "items": []}
 
 
 def test_history_keyset_pages(monkeypatch: pytest.MonkeyPatch) -> None:
