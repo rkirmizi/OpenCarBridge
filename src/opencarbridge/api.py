@@ -3,7 +3,7 @@ import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Literal, Self
+from typing import Literal, Self, cast
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Path, Query, Request
@@ -21,9 +21,18 @@ from opencarbridge.device_identity import authenticate_device
 from opencarbridge.models import TelemetryReading
 from opencarbridge.pagination import decode_cursor, encode_cursor
 from opencarbridge.profiles import ProfileReport, compare_vehicle_profile
+from opencarbridge.profile_submissions import review_profile, submit_profile
 from opencarbridge.storage import read_history, store_reading
 from opencarbridge.telemetry import SyntheticAdapter, collect
 from opencarbridge.user_identity import UserIdentity, authenticate_user
+from opencarbridge.admin_identity import authenticate_admin
+from opencarbridge.alerts import ThresholdPolicy
+from opencarbridge.models import ProfileSubmission
+from opencarbridge.threshold_storage import (
+    evaluate_threshold_record,
+    list_thresholds,
+    put_threshold,
+)
 
 
 class Metric(BaseModel):
@@ -159,9 +168,244 @@ class CompatibilityResponse(BaseModel):
     evidence: tuple[CapabilityEvidenceResponse, ...]
 
 
+class ThresholdRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    code: StrictStr = Field(min_length=1, max_length=128)
+    lower: StrictFloat | None = None
+    upper: StrictFloat | None = None
+    hysteresis: StrictFloat = 0.0
+
+
+class ThresholdResponse(BaseModel):
+    metric: str
+    code: str
+    lower: float | None
+    upper: float | None
+    hysteresis: float
+    active: bool
+    updated_at: AwareDatetime
+
+
+class ThresholdEvaluateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    value: StrictFloat | None
+
+
+class ThresholdEvaluateResponse(BaseModel):
+    code: str
+    active: bool
+    observed_at: AwareDatetime
+    transitioned: bool
+
+
+class ProfileSubmissionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    variant_id: StrictStr = Field(min_length=1, max_length=128)
+    revision: int = Field(gt=0)
+    attributes: dict[str, StrictStr] = Field(min_length=1, max_length=128)
+    required_capabilities: list[StrictStr] = Field(max_length=256)
+    provenance: dict[str, StrictStr] = Field(min_length=1, max_length=128)
+
+
+class ProfileSubmissionResponse(BaseModel):
+    id: int
+    variant_id: str
+    revision: int
+    status: Literal["submitted", "approved", "rejected"]
+    submitted_by: str
+    submitted_at: AwareDatetime
+
+
+class ProfileReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["approved", "rejected"]
+
+
 @app.get("/v1/user/identity")
 def user_identity(identity: UserIdentity = Depends(authenticate_user)) -> dict[str, str]:
     return {"user_id": identity.user_id}
+
+
+@app.get(
+    "/v1/user/vehicles/{vehicle_id}/thresholds",
+    response_model=list[ThresholdResponse],
+)
+def vehicle_thresholds(
+    request: Request,
+    vehicle_id: str = Path(min_length=1, max_length=128),
+    identity: UserIdentity = Depends(authenticate_user),
+) -> list[ThresholdResponse]:
+    if vehicle_id not in identity.vehicle_ids:
+        raise HTTPException(status_code=403, detail="Vehicle not authorized")
+    engine: Engine | None = getattr(request.app.state, "engine", None)
+    if engine is None:
+        raise HTTPException(status_code=503, detail="Storage unavailable")
+    try:
+        rows = list_thresholds(engine, identity.user_id, vehicle_id)
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Storage unavailable") from None
+    return [
+        ThresholdResponse(
+            metric=row.metric,
+            code=row.code,
+            lower=row.lower,
+            upper=row.upper,
+            hysteresis=row.hysteresis,
+            active=row.active,
+            updated_at=row.updated_at,
+        )
+        for row in rows
+    ]
+
+
+@app.put(
+    "/v1/user/vehicles/{vehicle_id}/thresholds/{metric}",
+    response_model=ThresholdResponse,
+)
+def put_vehicle_threshold(
+    threshold: ThresholdRequest,
+    request: Request,
+    vehicle_id: str = Path(min_length=1, max_length=128),
+    metric: str = Path(min_length=1, max_length=128),
+    identity: UserIdentity = Depends(authenticate_user),
+) -> ThresholdResponse:
+    if vehicle_id not in identity.vehicle_ids:
+        raise HTTPException(status_code=403, detail="Vehicle not authorized")
+    engine: Engine | None = getattr(request.app.state, "engine", None)
+    if engine is None:
+        raise HTTPException(status_code=503, detail="Storage unavailable")
+    try:
+        policy = ThresholdPolicy(
+            code=threshold.code,
+            lower=threshold.lower,
+            upper=threshold.upper,
+            hysteresis=threshold.hysteresis,
+        )
+        row = put_threshold(
+            engine,
+            identity.user_id,
+            vehicle_id,
+            metric,
+            policy,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Storage unavailable") from None
+    return ThresholdResponse(
+        metric=row.metric,
+        code=row.code,
+        lower=row.lower,
+        upper=row.upper,
+        hysteresis=row.hysteresis,
+        active=row.active,
+        updated_at=row.updated_at,
+    )
+
+
+@app.post(
+    "/v1/user/vehicles/{vehicle_id}/thresholds/{metric}/{code}/evaluate",
+    response_model=ThresholdEvaluateResponse,
+)
+def evaluate_vehicle_threshold(
+    evaluation: ThresholdEvaluateRequest,
+    request: Request,
+    vehicle_id: str = Path(min_length=1, max_length=128),
+    metric: str = Path(min_length=1, max_length=128),
+    code: str = Path(min_length=1, max_length=128),
+    identity: UserIdentity = Depends(authenticate_user),
+) -> ThresholdEvaluateResponse:
+    if vehicle_id not in identity.vehicle_ids:
+        raise HTTPException(status_code=403, detail="Vehicle not authorized")
+    engine: Engine | None = getattr(request.app.state, "engine", None)
+    if engine is None:
+        raise HTTPException(status_code=503, detail="Storage unavailable")
+    observed_at = datetime.now(timezone.utc)
+    try:
+        active, transitioned, event = evaluate_threshold_record(
+            engine,
+            identity.user_id,
+            vehicle_id,
+            metric,
+            code,
+            evaluation.value,
+            observed_at,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Storage unavailable") from None
+    if event is None and not transitioned:
+        rows = list_thresholds(engine, identity.user_id, vehicle_id)
+        if not any(row.metric == metric and row.code == code for row in rows):
+            raise HTTPException(status_code=404, detail="Threshold policy not found")
+    return ThresholdEvaluateResponse(
+        code=code,
+        active=active,
+        observed_at=observed_at,
+        transitioned=transitioned,
+    )
+
+
+@app.post("/v1/admin/profile-submissions", response_model=ProfileSubmissionResponse)
+def submit_vehicle_profile(
+    submission: ProfileSubmissionRequest,
+    request: Request,
+    admin_id: str = Depends(authenticate_admin),
+) -> ProfileSubmissionResponse:
+    engine: Engine | None = getattr(request.app.state, "engine", None)
+    if engine is None:
+        raise HTTPException(status_code=503, detail="Storage unavailable")
+    try:
+        row = submit_profile(
+            engine,
+            submission.variant_id,
+            submission.revision,
+            submission.attributes,
+            submission.required_capabilities,
+            submission.provenance,
+            admin_id,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from None
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Storage unavailable") from None
+    return _profile_submission_response(row)
+
+
+@app.post(
+    "/v1/admin/profile-submissions/{submission_id}/review",
+    response_model=ProfileSubmissionResponse,
+)
+def review_vehicle_profile(
+    review: ProfileReviewRequest,
+    request: Request,
+    submission_id: int = Path(gt=0),
+    admin_id: str = Depends(authenticate_admin),
+) -> ProfileSubmissionResponse:
+    engine: Engine | None = getattr(request.app.state, "engine", None)
+    if engine is None:
+        raise HTTPException(status_code=503, detail="Storage unavailable")
+    try:
+        row = review_profile(engine, submission_id, review.status, admin_id)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from None
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Storage unavailable") from None
+    if row is None:
+        raise HTTPException(status_code=404, detail="Submission not found")
+    return _profile_submission_response(row)
+
+
+def _profile_submission_response(row: ProfileSubmission) -> ProfileSubmissionResponse:
+    return ProfileSubmissionResponse(
+        id=row.id if row.id is not None else 0,
+        variant_id=row.variant_id,
+        revision=row.revision,
+        status=cast(Literal["submitted", "approved", "rejected"], row.status),
+        submitted_by=row.submitted_by,
+        submitted_at=row.submitted_at,
+    )
 
 
 @app.post(

@@ -22,6 +22,17 @@ The local Compose API uses HTTP only on loopback. The supported production launc
 
 The in-memory vehicle registry remains a domain POC. Advanced fingerprint matching is deferred under #26.
 
+## Threshold and profile review foundations
+
+Authenticated users can persist and evaluate hysteretic threshold policies under
+`/v1/user/vehicles/{vehicle_id}/thresholds`. Values remain user-owned and
+separate from OEM warnings.
+
+`OCB_ADMIN_CREDENTIALS_JSON` enables authenticated profile submission and review
+endpoints. Submissions have `submitted`, `approved` or `rejected` state and must
+not be interpreted as validated until independently evidenced. This is an
+operational review foundation, not an approval of vehicle actuation.
+
 ## Example: synthetic ingestion
 
 ```sh

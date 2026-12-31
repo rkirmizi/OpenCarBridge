@@ -35,3 +35,8 @@ The dashboard intentionally presents four kinds of information separately:
 OEM warnings are retained as OEM source/severity signals. Configurable
 application thresholds are separate. The dashboard has no controls, BLE
 pairing, backend credentials or CAN actions.
+
+The transport package contains a fail-closed Dart policy boundary for local BLE,
+remote HTTPS and revoked/disconnected states. It does not open a socket, pair a
+device or transmit a vehicle command. Real BLE plugin integration, permissions
+and device validation remain pending.

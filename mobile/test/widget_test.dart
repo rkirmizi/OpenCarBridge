@@ -1,7 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opencarbridge_mobile/main.dart';
+import 'package:opencarbridge_mobile/transport.dart';
 
 void main() {
+  test('transport policy rejects empty/reused nonces and actuation', () {
+    const policy = LocalPairingPolicy();
+    expect(policy.acceptsNonce('', {'one'}), isFalse);
+    expect(policy.acceptsNonce('one', {'one'}), isFalse);
+    expect(policy.acceptsNonce('two', {'one'}), isTrue);
+    expect(
+      policy.allowsActuation(
+        capabilityValidated: true,
+        actuationEnabled: false,
+      ),
+      isFalse,
+    );
+  });
   testWidgets('dashboard makes its synthetic, disconnected state explicit', (
     tester,
   ) async {
