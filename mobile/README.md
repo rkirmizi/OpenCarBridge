@@ -20,3 +20,18 @@ targets. Pairing, revocation, secure configuration, real device transport and
 platform builds remain unvalidated.
 
 See [installation and build commands](INSTALL.md).
+
+## Synthetic state example
+
+The dashboard intentionally presents four kinds of information separately:
+
+| State | User-facing meaning |
+|---|---|
+| Disconnected | No authenticated local or remote session |
+| Fresh | Observation is inside the configured freshness window |
+| Stale | Observation is old; it must not be presented as current |
+| Unavailable | A reading or capability is missing or not validated |
+
+OEM warnings are retained as OEM source/severity signals. Configurable
+application thresholds are separate. The dashboard has no controls, BLE
+pairing, backend credentials or CAN actions.

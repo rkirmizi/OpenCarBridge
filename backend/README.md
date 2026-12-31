@@ -21,3 +21,18 @@ History reads are metric-filtered and capped at 100 records per page. Keyset cur
 The local Compose API uses HTTP only on loopback. The supported production launcher, `python -m opencarbridge.server`, requires both `OCB_TLS_CERTFILE` and `OCB_TLS_KEYFILE`; forwarded-protocol headers are not trusted. Do not expose the development service remotely. User provisioning, token rotation/revocation, and production identity management still require a dedicated operational design.
 
 The in-memory vehicle registry remains a domain POC. Advanced fingerprint matching is deferred under #26.
+
+## Example: synthetic ingestion
+
+```sh
+curl --fail-with-body \
+  -H 'Authorization: Bearer <device-token>' \
+  -H 'Idempotency-Key: 018f00b9-9c1f-7b3a-b0ad-7e6a6e4e0001' \
+  -H 'Content-Type: application/json' \
+  -d '{"vehicle_id":"demo","metrics":[],"alerts":[]}' \
+  http://127.0.0.1:8000/v1/device/telemetry
+```
+
+Use a unique UUID for `Idempotency-Key` on each event. Repeating the same key
+for the same device tests duplicate rejection. The interactive contract and
+exact response schema are available at `http://127.0.0.1:8000/docs`.
